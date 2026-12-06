@@ -3,8 +3,12 @@ window.SITE_DEFAULTS = {
   "site": {
     "name": "Ramūnas Vaicekauskas",
     "role": "Tarpdisciplininis menininkas · Kaunas",
-    "email": "labas@ramunasvaicekauskas.lt",
+    "email": "ramunas.va@yahoo.com",
     "links": [
+      {
+        "label": "youtube",
+        "url": "https://www.youtube.com/@kitas_fylmas"
+      },
       {
         "label": "Instagram",
         "url": "https://www.instagram.com/kitasfylmas?utm_source=ig_web_button_share_sheet&vrfl=ZDNlZDc0MzIxNw=="
@@ -28,7 +32,7 @@ window.SITE_DEFAULTS = {
     "stackRotation": 3,
     "stackSpread": 0,
     "gridColumns": 5,
-    "nameFont": "sztos-variable",
+    "nameFont": "podium-soft-variable",
     "customFont": null,
     "colorBg": "#050805",
     "colorInk": "#ecffe0",
@@ -1093,8 +1097,8 @@ window.SITE_DEFAULTS = {
             }
           ],
           "box": {
-            "x": 37.21,
-            "y": 22.63,
+            "x": 1.51,
+            "y": 22.12,
             "w": 13.58,
             "z": 2
           }
@@ -1124,7 +1128,7 @@ window.SITE_DEFAULTS = {
         {
           "type": "text",
           "heading": "",
-          "body": "Gertrūda Baltrušaitytė – septyniolikmetė pianistė, Kauno Juozo Naujalio muzikos gimnazijoje besimokanti chorinio dirigavimo ir besidominti terapiniu muzikos poveikiu. Respublikinių jaunųjų dirigentų konkursų pirmųjų vietų laureatė, dirigavusi valstybiniam chorui „Vilnius“, dalyvaujanti pianistų koncertuose ir festivaliuose.",
+          "body": "Gertrūda Baltrušaitytė – septyniolikmetė muzikantė, dainuojanti, grojanti fortepijonu. Baigusi Sakralinės muzikos mokyklą, šiuo metu ji mokosi chorinio dirigavimo Kauno Juozo Naujalio muzikos gimnazijoje. Gertrūda yra respublikinių jaunųjų dirigentų konkursų pirmųjų vietų laureatė, bei fortepijoninių muzikos koncertų ir festivalių dalyvė.",
           "box": {
             "x": 17.1,
             "y": 22.12,
@@ -1136,7 +1140,7 @@ window.SITE_DEFAULTS = {
           "type": "stacks",
           "heading": "",
           "box": {
-            "x": 3.02,
+            "x": 37.71,
             "y": 22.12,
             "w": 13.58,
             "z": 2
@@ -1146,7 +1150,7 @@ window.SITE_DEFAULTS = {
               "title": "",
               "year": "2026",
               "images": [
-                "https://res.cloudinary.com/bxhejjp3/image/upload/v1794868761/IMG-20261014-WA0000.jpg"
+                "https://res.cloudinary.com/bxhejjp3/image/upload/v1796491836/Gertr%C5%ABdos_portretas_chatgpt_resolution.png"
               ],
               "text": ""
             }
@@ -1156,8 +1160,8 @@ window.SITE_DEFAULTS = {
           "type": "stacks",
           "heading": "",
           "box": {
-            "x": 72.91,
-            "y": 22.63,
+            "x": 73.92,
+            "y": 22.12,
             "w": 13.58,
             "z": 2
           },
@@ -1177,7 +1181,7 @@ window.SITE_DEFAULTS = {
           "body": "Ramūnas Vaicekauskas – rašytojas ir savo kūrybos atlikėjas. Jo poezija ir proza publikuota literatūriniuose žurnaluose „Baltas kambarys“, „Rankos“, „Merkio lieptai“. Ramūnas kuria dainas, dalyvauja poezijos skaitymuose, slemo renginiuose ir įvairiuose meniniuose projektuose, organizuoja poezijos vakarus bei kūrybines dirbtuves. 2025 m. išleido knygą „Eglė Žaislų Karalienė“.\n",
           "box": {
             "x": 54.81,
-            "y": 22.63,
+            "y": 22.12,
             "w": 16.59,
             "z": 2
           }
