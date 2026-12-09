@@ -12,6 +12,7 @@
     arrowRight: svg('<path d="M4 12h16M13 5l7 7-7 7"/>'),
     chevronLeft: svg('<path d="M15 4l-8 8 8 8"/>'),
     chevronRight: svg('<path d="M9 4l8 8-8 8"/>'),
+    play: svg('<path d="M8 5l11 7-11 7z" fill="currentColor"/>'),
     hidden: svg('<circle cx="12" cy="12" r="6" stroke-dasharray="3 3"/>')
   };
 })();

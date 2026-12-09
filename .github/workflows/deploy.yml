@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false  # let a running deploy finish; a newer one waits
 
 jobs:
   deploy:
@@ -24,6 +24,12 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # Every push gets its own version number, so browsers never mix old and new files
+      - name: Stamp version
+        run: |
+          V="${GITHUB_SHA::8}"
+          sed -i "s/?v=dev/?v=$V/g" index.html 404.html
+          echo "$V" > version.txt
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

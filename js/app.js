@@ -11,32 +11,10 @@
   const paras = (txt) => String(txt || "").replace(/\t/g, " ").split(/\n\s*\n/).filter((p) => p.trim())
     .map((p, i) => `<p${i === 0 && p.length < 180 ? ' class="lead"' : ""}>${linkify(esc(p.trim())).replace(/\n/g, "<br>")}</p>`).join("");
 
-  // Fonts in the Typekit kit (ozo8xwr) that can be used for the name
-  const NAME_FONTS = {
-    "silver-northern": { weight: 400 },
-    "sztos-variable": { weight: 800 },
-    "podium-soft-variable": { weight: 800 },
-    "bimbo-pro-dripping-jumbo": { weight: 900 }
-  };
-  window.NAME_FONTS = NAME_FONTS;
-
-  // A font file dropped into the admin panel, stored inside content.js as a data URL
-  let customFace = null, customSrc = null;
-  function loadCustomFont(cf) {
-    if (customSrc === cf.data) return;
-    customSrc = cf.data;
-    if (customFace) document.fonts.delete(customFace);
-    customFace = new FontFace("rv-custom", `url(${cf.data})`);
-    customFace.load().then((f) => document.fonts.add(f)).catch(() => console.warn("Font failed to load:", cf.name));
-  }
-
   function slugFromPath() {
     return decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g, "").toLowerCase();
   }
 
-  // Page-level overrides of the site design (background colours, image, particles)
-  const PAGE_BG_KEYS = ["colorBg", "colorInk", "colorAccent", "particleOuter", "particleCore"];
-  window.PAGE_BG_KEYS = PAGE_BG_KEYS;
   const bgImg = document.getElementById("bgimg");
 
   function currentPage() {
@@ -47,29 +25,36 @@
   function applyDesign() {
     const page = currentPage();
     const bg = (page && page.bg) || {};
-    const d = Object.assign({}, Store.data.design);
-    PAGE_BG_KEYS.forEach((k) => { if (bg[k]) d[k] = bg[k]; });
-    d.particlesOff = !!bg.particlesOff;
+    const d = Store.data.design;
     bgImg.style.backgroundImage = bg.image ? `url("${String(bg.image).replace(/"/g, "%22")}")` : "none";
     bgImg.style.opacity = bg.image ? (bg.imageOpacity ?? 0.5) : 0;
     const s = document.documentElement.style;
-    const colors = { "--bg": d.colorBg, "--ink": d.colorInk, "--ink-dim": d.colorDim, "--line": d.colorLine,
-      "--accent": d.colorAccent, "--accent-2": d.colorAccent2, "--name-1": d.colorName1, "--name-2": d.colorName2 };
-    for (const k in colors) if (colors[k]) s.setProperty(k, colors[k]);
+    ["Black", "Cobalt", "Coral", "Yellow", "Mint"].forEach((n) => s.setProperty(`--${n.toLowerCase()}`, d[`color${n}`]));
     s.setProperty("--text-scale", d.textScale);
     s.setProperty("--stack-rot", `${d.stackRotation}deg`);
     s.setProperty("--stack-spread", `${d.stackSpread}px`);
     s.setProperty("--grid-cols", Math.round(d.gridColumns));
-    if (d.nameFont === "custom" && d.customFont && d.customFont.data) {
-      loadCustomFont(d.customFont);
-      s.setProperty("--name-font", `"rv-custom", sans-serif`);
-      s.setProperty("--name-weight", 400);
-    } else {
-      const key = d.nameFont in NAME_FONTS ? d.nameFont : "silver-northern";
-      s.setProperty("--name-font", `"${key}", sans-serif`);
-      s.setProperty("--name-weight", NAME_FONTS[key].weight);
-    }
-    Vortex.configure(d);
+    Galaxy.configure(d);
+    if (page && page.layout === "journey") Journey.size();
+    else ambient(bg.world || "black");
+  }
+
+  // Ordinary pages: the galaxy drifts quietly behind, in that page's colour
+  let ambientWorld = null;
+  function ambient(world) {
+    document.documentElement.dataset.world = world;
+    if (ambientWorld === world) return;
+    ambientWorld = world;
+    Galaxy.setScene({ worlds: [{ z: -1e9, world }], length: 260 });
+    let cz = 0;
+    Galaxy.onFrame((dt, t) => {
+      const v = Galaxy.view, goal = 8 + Math.min(220, window.scrollY * 0.008 + t * 0.12);
+      const next = cz ? cz + (goal - cz) * (1 - Math.exp(-dt * 4)) : goal;
+      v.vel = cz ? (next - cz) / Math.max(dt, 0.001) : 0;
+      cz = v.cz = next;
+      v.mx = v.my = 0;
+      return Math.abs(goal - cz) > 0.08;
+    });
   }
 
   function videoEmbed(url) {
@@ -135,20 +120,27 @@
     return "";
   }
 
+  const LOGO = `<svg viewBox="-8 -6 336 220" aria-hidden="true"><path pathLength="1" d="M14 168C22 186 58 184 58 142L58 60C58 26 82 14 110 14C148 14 168 38 162 66C156 96 122 104 88 100C112 112 130 148 146 190C152 206 164 206 171 190L226 62C234 44 250 36 268 46" fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path class="nav__skull" d="M250 38C262 22 298 30 304 52C307 68 288 76 270 68C254 62 244 50 250 38Z"/></svg>`;
+
   function renderNav(current, sections = []) {
     const { site, pages } = Store.data;
+    const journey = !!document.getElementById("journey");
     const links = pages
-      .filter((p) => !p.hidden)
+      .filter((p) => !p.hidden && p.slug)
       .map((p) => `<a href="/${esc(p.slug)}" data-link class="${p.slug === current ? "is-current" : ""}">${esc(p.title)}</a>`)
       .join("");
     const secs = sections.length
       ? `<ol class="nav__sections">${sections.map((s) => `<li><a href="#${s.id}" data-section="${s.id}">${esc(s.label)}</a></li>`).join("")}</ol>`
       : "";
-    nav.innerHTML = `<nav class="nav__links">${links}</nav>${secs}`;
+    nav.innerHTML = `
+      <a class="nav__logo" href="/" data-link aria-label="${esc(site.name)}, pradžia">${LOGO}</a>
+      <nav class="nav__links">${journey ? `<button type="button" data-journey="index">Visi darbai</button>` : ""}${links}</nav>
+      ${journey ? `<ol class="map">${Journey.map()}</ol>` : secs}`;
   }
 
   function renderPage() {
     Stacks.reset();
+    Journey.unmount();
     const { site, pages } = Store.data;
     const slug = slugFromPath();
 
@@ -176,6 +168,13 @@
 
     document.title = page.slug ? `${page.title} — ${site.name}` : site.name;
     const [first, ...rest] = site.name.split(/\s+/);
+    if (page.layout === "journey") {
+      ambientWorld = null;
+      app.innerHTML = Journey.render(page);
+      renderNav(page.slug);
+      Journey.mount();
+      return;
+    }
     const free = page.layout === "free";
     const ctx = { i: 0, free };
     const sections = (page.blocks || [])
@@ -258,7 +257,10 @@
   }
 
   function go(href) {
-    if (href === location.pathname) return;
+    if (href === location.pathname) {
+      if (document.getElementById("journey")) Journey.goTo(0);
+      return;
+    }
     history.pushState(null, "", href);
     renderPage();
     window.scrollTo(0, 0);
@@ -285,7 +287,7 @@
     e.preventDefault();
     go(a.getAttribute("href"));
   });
-  window.addEventListener("popstate", renderPage);
+  window.addEventListener("popstate", () => { if (!Journey.back()) renderPage(); });
 
   let renderTimer;
   Store.on((kind) => {
@@ -293,9 +295,32 @@
     applyDesign();
     if (kind !== "design" && kind !== "layout") {
       clearTimeout(renderTimer);
-      renderTimer = setTimeout(() => { if (!Stacks.isOpen()) renderPage(); }, 200);
+      renderTimer = setTimeout(() => {
+        if (Stacks.isOpen() || Journey.isOpen()) return;
+        const y = window.scrollY;
+        renderPage();
+        window.scrollTo(0, y);
+      }, 200);
     }
   });
+
+  // ---------- always the newest version ----------
+  // Each push to GitHub stamps its own number into ?v=… (see deploy.yml). When a visitor
+  // arrives, or comes back to a tab left open, a newer number reloads the page once.
+  const VERSION = new URL(document.querySelector('script[src*="/js/app.js"]').src).searchParams.get("v") || "dev";
+  async function renew() {
+    if (VERSION === "dev" || document.hidden || document.documentElement.classList.contains("has-admin") || Journey.isOpen() || Stacks.isOpen()) return;
+    try {
+      const r = await fetch(`/version.txt?t=${Date.now()}`, { cache: "no-store" });
+      const newest = r.ok ? (await r.text()).trim() : "";
+      if (!/^[0-9a-f]{8}$/.test(newest) || newest === VERSION || sessionStorage.getItem("rv-renewed") === newest) return;
+      sessionStorage.setItem("rv-renewed", newest); // once per version, never a reload loop
+      location.reload();
+    } catch (e) {}
+  }
+  renew();
+  document.addEventListener("visibilitychange", renew);
+  window.addEventListener("pageshow", (e) => { if (e.persisted) renew(); });
 
   // The editor (admin.js + admin.css, ~40 KB) is only downloaded when someone opens /admin
   let adminLoading = null;
@@ -304,10 +329,10 @@
     adminLoading = adminLoading || new Promise((resolve, reject) => {
       const css = document.createElement("link");
       css.rel = "stylesheet";
-      css.href = "/css/admin.css";
+      css.href = `/css/admin.css?v=${VERSION}`;
       document.head.appendChild(css);
       const js = document.createElement("script");
-      js.src = "/js/admin.js";
+      js.src = `/js/admin.js?v=${VERSION}`;
       js.onload = resolve;
       js.onerror = reject;
       document.body.appendChild(js);
@@ -318,11 +343,12 @@
   flag.hidden = !Store.hasDraft();
   flag.addEventListener("click", (e) => { e.preventDefault(); loadAdmin(); });
 
-  window.App = { go, render: renderPage, slug: slugFromPath, loadAdmin };
+  window.App = { go, render: renderPage, slug: slugFromPath, loadAdmin, videoEmbed, paras };
 
   document.addEventListener("DOMContentLoaded", () => {
-    applyDesign();
-    Vortex.start();
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    Galaxy.start();
     renderPage();
+    Intro.run();
   });
 })();

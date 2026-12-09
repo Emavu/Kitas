@@ -8,50 +8,36 @@
   const D = () => Store.data;
 
   const SLIDERS = [
-    ["Vortex", [
-      ["particleCount", "Particles", 200, 8000, 100],
-      ["spinSpeed", "Idle spin", 0, 2, 0.01],
-      ["scrollSpin", "Scroll spin", 0, 6, 0.05],
-      ["inflow", "Pull to centre", 0, 3, 0.05],
-      ["arms", "Spiral arms", 1, 9, 1],
-      ["twist", "Twist", 0, 10, 0.1],
-      ["particleSize", "Particle size", 0.4, 5, 0.1],
-      ["trail", "Trail length", 0, 0.97, 0.01],
-      ["radius", "Radius", 0.3, 1.6, 0.01],
-      ["centerX", "Centre X", 0, 1, 0.01],
-      ["centerY", "Centre Y", 0, 1, 0.01]
+    ["Journey", [
+      ["pace", "Scrolling per project", 0.6, 2, 0.05],
+      ["cardSize", "Photo size", 0.7, 1.3, 0.01],
+      ["parallax", "Mouse parallax", 0, 2, 0.05]
     ]],
-    ["Glow", [
-      ["glow", "Core glow", 0, 1.5, 0.01]
+    ["Serpent", [
+      ["serpentSize", "Thickness", 0.4, 2, 0.05],
+      ["serpentCoil", "Coils", 0.3, 2, 0.05],
+      ["serpentSpeed", "Idle speed", 0, 2.5, 0.05]
+    ]],
+    ["Galaxy", [
+      ["planets", "Planets", 0, 1.5, 0.05],
+      ["stars", "Stars", 0, 1.2, 0.05]
     ]],
     ["Type & stacks", [
-      ["textScale", "Text scale", 0.6, 1.4, 0.01],
+      ["textScale", "Text scale", 0.8, 1.3, 0.01],
+      ["gridColumns", "Grid columns", 2, 6, 1],
       ["stackRotation", "Stack rotation", 0, 20, 0.5],
-      ["stackSpread", "Stack spread", 0, 40, 1],
-      ["gridColumns", "Grid columns", 2, 6, 1]
+      ["stackSpread", "Stack spread", 0, 40, 1]
     ]]
   ];
 
   const COLORS = [
-    ["colorBg", "Background"],
-    ["colorInk", "Text"],
-    ["colorDim", "Secondary text"],
-    ["colorLine", "Lines"],
-    ["colorAccent", "Accent"],
-    ["colorAccent2", "Accent 2 (warnings)"],
-    ["colorName1", "Name — first line"],
-    ["colorName2", "Name — second line"],
-    ["particleOuter", "Particles — outer"],
-    ["particleCore", "Particles — core"]
+    ["colorBlack", "Black"],
+    ["colorCobalt", "Cobalt"],
+    ["colorCoral", "Coral"],
+    ["colorYellow", "Yellow"],
+    ["colorMint", "Mint"]
   ];
-  const PRESETS = {
-    "Saulė": { colorBg: "#000000", colorInk: "#fbe7c8", colorDim: "#c9a77f", colorLine: "#5a3218", colorAccent: "#ffcf29", colorAccent2: "#ff6d0a", colorName1: "#fbe7c8", colorName2: "#ffcf29", particleOuter: "#f56200", particleCore: "#ffdb66" },
-    "Žarijos": { colorBg: "#120403", colorInk: "#ffe2d6", colorDim: "#c98a7a", colorLine: "#5c1a12", colorAccent: "#ff4a1c", colorAccent2: "#ffb703", colorName1: "#ffe2d6", colorName2: "#ff4a1c", particleOuter: "#b3120a", particleCore: "#ff9e3d" },
-    "Naktis": { colorBg: "#03050f", colorInk: "#e6ecff", colorDim: "#8a95b8", colorLine: "#1f2a4d", colorAccent: "#7cc4ff", colorAccent2: "#ff7a59", colorName1: "#e6ecff", colorName2: "#7cc4ff", particleOuter: "#2a3cff", particleCore: "#b8f0ff" },
-    "Popierius": { colorBg: "#f3ead8", colorInk: "#1d1209", colorDim: "#6b5440", colorLine: "#c9b394", colorAccent: "#d1460a", colorAccent2: "#8f1d00", colorName1: "#1d1209", colorName2: "#d1460a", particleOuter: "#e0721f", particleCore: "#ffb74d" },
-    "Tušas": { colorBg: "#f3f0e8", colorInk: "#111111", colorDim: "#55514a", colorLine: "#cfc8bb", colorAccent: "#111111", colorAccent2: "#b3261e", colorName1: "#111111", colorName2: "#111111", particleOuter: "#111111", particleCore: "#111111" },
-    "Rūgštis": { colorBg: "#050805", colorInk: "#ecffe0", colorDim: "#9bb88a", colorLine: "#26401d", colorAccent: "#c6ff2e", colorAccent2: "#ff3cac", colorName1: "#ecffe0", colorName2: "#c6ff2e", particleOuter: "#3dff8b", particleCore: "#f4ff9e" }
-  };
+  const WORLDS = ["black", "cobalt", "coral", "yellow", "mint"];
 
   // Login gate. Only a SHA-256 hash of "username:password" is stored here.
   // This keeps casual visitors out of the editor; the live site itself can only be
@@ -170,22 +156,9 @@
           </label>`).join("")}
       </fieldset>`).join("") +
       `<fieldset class="adm__group"><legend>Colours</legend>
-        <div class="adm__presets">${Object.keys(PRESETS).map((p) => `<button type="button" data-preset="${p}"
-          style="background:${PRESETS[p].colorBg};color:${PRESETS[p].colorAccent};border-color:${PRESETS[p].particleOuter}">${p}</button>`).join("")}</div>
         <div class="adm__colors">${COLORS.map(([key, label]) => `
           <label class="adm__color"><input type="color" value="${esc(d[key] || "#000000")}" data-color="${key}"><span>${label}</span></label>`).join("")}
         </div>
-      </fieldset>
-      <fieldset class="adm__group"><legend>Name font</legend>
-        <label class="adm__field"><span>Font for "${esc(D().site.name)}"</span>
-          <select data-namefont>${Object.keys(window.NAME_FONTS).map((f) =>
-            `<option value="${f}" ${f === d.nameFont ? "selected" : ""}>${f}</option>`).join("")}
-            ${d.customFont ? `<option value="custom" ${d.nameFont === "custom" ? "selected" : ""}>Own: ${esc(d.customFont.name)}</option>` : ""}</select></label>
-        <label class="adm__drop" data-drop>
-          <input type="file" accept=".ttf,.otf,.woff,.woff2" data-fontfile>
-          <b>Drop a font file here</b><span>.ttf · .otf · .woff · .woff2 — or click to choose</span>
-        </label>
-        ${d.customFont ? `<button type="button" class="adm__btn adm__btn--ghost" data-act="font-remove">Remove ${esc(d.customFont.name)}</button>` : ""}
       </fieldset>
       <button type="button" class="adm__btn adm__btn--ghost" data-act="reset-design">Reset design to published</button>`;
   }
@@ -198,7 +171,11 @@
     return `<label class="adm__field"><span>${label}</span>${input}</label>`;
   }
 
-  const BG_LABELS = { colorBg: "Background", colorInk: "Text", colorAccent: "Accent", particleOuter: "Particles outer", particleCore: "Particles core" };
+  // colour world of a chapter or page
+  function worldSelect(label, path, value, auto) {
+    return `<label class="adm__field"><span>${label}</span><select data-bind="${path}">
+      ${(auto ? ["auto"] : []).concat(WORLDS).map((w) => `<option value="${w}" ${w === value ? "selected" : ""}>${w}</option>`).join("")}</select></label>`;
+  }
 
   function range(label, path, value, min, max, step) {
     return `<label class="adm__slider"><span>${label}</span><output>${value}</output>
@@ -225,7 +202,8 @@
           ${range("Blur (px)", `${bp}.blur`, b.blur ?? 16, 0, 60, 1)}
         </div>`;
       }
-      let body = field("Heading", `${bp}.heading`);
+      let body = field(p.layout === "journey" ? "Heading — starts a new chapter of the journey" : "Heading", `${bp}.heading`);
+      if (p.layout === "journey" && b.heading) body += worldSelect("Chapter colour", `${bp}.world`, b.world || "auto", true);
       if (b.type === "timeline") {
         const line = (e) => [e.year, e.title].concat(e.detail ? e.detail.split("\n") : []).join(" | ");
         const txt = (b.entries || []).map((e) => e.group ? `# ${e.group}`
@@ -236,7 +214,7 @@
           <textarea rows="12" class="adm__mono" data-timeline="${bp}">${esc(txt)}</textarea></label>`;
       }
       if (b.type === "text") body += field("Text (blank line = new paragraph)", `${bp}.body`, { area: true, rows: 6 });
-      if (b.type === "video") body += field("YouTube / Vimeo link", `${bp}.url`);
+      if (b.type === "video") body += field("YouTube / Vimeo link", `${bp}.url`) + (p.layout === "journey" ? field("Title", `${bp}.title`) : "");
       if (b.type === "stacks") {
         body += (b.groups || []).map((g, gi) => {
           const gp = `${bp}.groups.${gi}`;
@@ -287,7 +265,8 @@
       <fieldset class="adm__group"><legend>Layout</legend>
         <label class="adm__field"><span>Arrangement</span>
           <select data-layout>
-            <option value="flow" ${p.layout !== "free" ? "selected" : ""}>Flow — blocks one under another</option>
+            <option value="journey" ${p.layout === "journey" ? "selected" : ""}>Journey — fly through the galaxy</option>
+            <option value="flow" ${!["free", "journey"].includes(p.layout) ? "selected" : ""}>Flow — blocks one under another</option>
             <option value="free" ${p.layout === "free" ? "selected" : ""}>Free — drag blocks anywhere (like Figma)</option>
           </select></label>
         ${p.layout === "free" ? `<p class="adm__note">On the page: <b>drag</b> a block to move it, drag the
@@ -296,15 +275,9 @@
       </fieldset>
 
       <fieldset class="adm__group"><legend>Page background</legend>
-        <p class="adm__note">Tick a colour to override the site colour on this page only.</p>
-        <div class="adm__colors">${window.PAGE_BG_KEYS.map((k) => `
-          <label class="adm__color"><input type="checkbox" data-pbg-on="${k}" ${p.bg[k] ? "checked" : ""}>
-            <input type="color" data-pbg="${k}" value="${esc(p.bg[k] || D().design[k] || "#000000")}"><span>${BG_LABELS[k]}</span></label>`).join("")}
-        </div>
+        ${p.layout === "journey" ? `<p class="adm__note">On a journey each chapter has its own colour: see Blocks below.</p>` : worldSelect("Colour", `${base}.bg.world`, p.bg.world || "black")}
         ${field("Background image URL (optional)", `${base}.bg.image`)}
         ${range("Image visibility", `${base}.bg.imageOpacity`, p.bg.imageOpacity ?? 0.5, 0, 1, 0.01)}
-        <label class="adm__check"><input type="checkbox" data-pbg-check="particlesOff" ${p.bg.particlesOff ? "checked" : ""}>
-          <span>Hide the particle vortex on this page</span></label>
       </fieldset>
 
       <fieldset class="adm__group"><legend>Blocks</legend>
@@ -344,6 +317,8 @@
       <button type="button" class="adm__btn" data-act="download">Download content.js</button>
       <button type="button" class="adm__btn adm__btn--ghost" data-act="copy-json">Copy as JSON</button>
       <label class="adm__btn adm__btn--ghost adm__file">Import JSON / content.js<input type="file" accept=".json,.js" data-import></label>
+      ${Store.oldDraft() ? `<button type="button" class="adm__btn adm__btn--ghost" data-act="restore">Bring back my earlier draft</button>
+        <p class="adm__note">Newer content was published, so the draft you had in this browser was set aside. Nothing is lost.</p>` : ""}
       <button type="button" class="adm__btn adm__btn--danger" data-act="discard">Discard draft</button>
     </fieldset>`;
   }
@@ -375,14 +350,6 @@
       });
       getPath(t.dataset.timeline).entries = entries;
       return Store.change("content");
-    }
-    if (t.dataset.pbg) {
-      const p = pages()[pageIdx];
-      p.bg = p.bg || {};
-      p.bg[t.dataset.pbg] = t.value;
-      const on = panel.querySelector(`[data-pbg-on="${t.dataset.pbg}"]`);
-      if (on) on.checked = true;
-      return Store.change("design");
     }
     if (t.dataset.bind) {
       let v = t.value;
@@ -422,28 +389,12 @@
 
   panel.addEventListener("change", (e) => {
     const t = e.target;
-    if (t.dataset.fontfile !== undefined && t.files[0]) readFont(t.files[0]);
-    if (t.dataset.namefont !== undefined) {
-      D().design.nameFont = t.value;
-      Store.change("design");
-    }
     if (t.dataset.layout !== undefined) {
       const p = pages()[pageIdx];
       p.layout = t.value;
       if (p.layout === "free") Free.ensureBoxes(p);
       Store.change("content");
       return render();
-    }
-    if (t.dataset.pbgOn) {
-      const p = pages()[pageIdx];
-      const k = t.dataset.pbgOn;
-      if (t.checked) p.bg[k] = panel.querySelector(`[data-pbg="${k}"]`).value;
-      else delete p.bg[k];
-      return Store.change("design");
-    }
-    if (t.dataset.pbgCheck) {
-      pages()[pageIdx].bg[t.dataset.pbgCheck] = t.checked;
-      return Store.change("design");
     }
     if (t.dataset.hidden !== undefined) {
       pages()[pageIdx].hidden = t.checked;
@@ -468,11 +419,6 @@
     const b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.tab) { tab = b.dataset.tab; return render(); }
-    if (b.dataset.preset) {
-      Object.assign(D().design, PRESETS[b.dataset.preset]);
-      Store.change("design");
-      return render();
-    }
     if (b.dataset.page) {
       pageIdx = +b.dataset.page;
       App.go(`/${pages()[pageIdx].slug}`);
@@ -518,11 +464,7 @@
       "g-up": () => move(getPath(b.dataset.path).groups, i, -1),
       "g-del": () => { getPath(b.dataset.path).groups.splice(i, 1); },
       "ph": () => { const g = getPath(b.dataset.path); g.images = (g.images || []).concat(placeholders(4)); },
-      "reset-design": () => { Object.assign(D().design, window.SITE_DEFAULTS.design); },
-      "font-remove": () => {
-        D().design.customFont = null;
-        if (D().design.nameFont === "custom") D().design.nameFont = "silver-northern";
-      }
+      "reset-design": () => { Object.assign(D().design, Store.publishedDesign()); }
     };
     if (/-del$/.test(act) && !armed(b)) return;
     if (structural[act]) {
@@ -538,6 +480,7 @@
     if (act === "copy-url") return copy(panel.querySelector("#adm-url").textContent, b);
     if (act === "copy-json") return copy(JSON.stringify(D(), null, 2), b);
     if (act === "download") return download();
+    if (act === "restore") { Store.restoreOld(); pageIdx = 0; return render(); }
     if (act === "discard") {
       if (armed(b)) { Store.discardDraft(); render(); }
     }
@@ -558,37 +501,6 @@
     }, 3000);
     return false;
   }
-
-  // Font file → data URL stored in the design, so it ships inside content.js
-  function readFont(file) {
-    if (!/\.(ttf|otf|woff2?)$/i.test(file.name)) return alert("Use a .ttf, .otf, .woff or .woff2 file.");
-    if (file.size > 1.5 * 1024 * 1024) {
-      if (!confirm(`${file.name} is ${(file.size / 1048576).toFixed(1)} MB — it will slow the site down. Use it anyway?`)) return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      D().design.customFont = { name: file.name, data: reader.result };
-      D().design.nameFont = "custom";
-      Store.change("design");
-      render();
-    };
-    reader.readAsDataURL(file);
-  }
-  panel.addEventListener("dragover", (e) => {
-    const z = e.target.closest("[data-drop]");
-    if (z) { e.preventDefault(); z.classList.add("is-over"); }
-  });
-  panel.addEventListener("dragleave", (e) => {
-    const z = e.target.closest("[data-drop]");
-    if (z) z.classList.remove("is-over");
-  });
-  panel.addEventListener("drop", (e) => {
-    const z = e.target.closest("[data-drop]");
-    if (!z) return;
-    e.preventDefault();
-    z.classList.remove("is-over");
-    if (e.dataTransfer.files[0]) readFont(e.dataTransfer.files[0]);
-  });
 
   function placeholders(n) {
     const seed = Math.random().toString(36).slice(2, 7);
@@ -639,6 +551,7 @@
     if (idx >= 0) pageIdx = idx;
     panel.hidden = false;
     document.documentElement.classList.add("has-admin");
+    window.dispatchEvent(new Event("resize")); // the galaxy makes room for the panel
     if (!authed()) return renderLogin();
     Free.setEditing(true);
     flag.hidden = true;
@@ -647,6 +560,7 @@
   function close() {
     panel.hidden = true;
     document.documentElement.classList.remove("has-admin");
+    window.dispatchEvent(new Event("resize"));
     Free.setEditing(false);
     flag.hidden = !Store.hasDraft();
   }

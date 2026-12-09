@@ -16,38 +16,24 @@ window.SITE_DEFAULTS = {
     ]
   },
   "design": {
-    "particleCount": 1800,
-    "spinSpeed": 0.21,
-    "scrollSpin": 0.6,
-    "inflow": 0.75,
-    "arms": 3,
-    "twist": 1.4,
-    "particleSize": 1.1,
-    "trail": 0.19,
-    "glow": 0.93,
-    "centerX": 0.44,
-    "centerY": 0.32,
-    "radius": 0.74,
-    "textScale": 0.87,
+    "look": "galaxy",
+    "pace": 1,
+    "cardSize": 1,
+    "parallax": 1,
+    "serpentSize": 1,
+    "serpentCoil": 1,
+    "serpentSpeed": 1,
+    "planets": 1,
+    "stars": 1,
+    "textScale": 1,
+    "gridColumns": 5,
     "stackRotation": 3,
     "stackSpread": 0,
-    "gridColumns": 5,
-    "nameFont": "podium-soft-variable",
-    "customFont": null,
-    "colorBg": "#050805",
-    "colorInk": "#ecffe0",
-    "colorDim": "#9bb88a",
-    "colorLine": "#26401d",
-    "colorAccent": "#c6ff2e",
-    "colorAccent2": "#ff3cac",
-    "colorName1": "#ecffe0",
-    "colorName2": "#c6ff2e",
-    "particleOuter": "#3dff8b",
-    "particleCore": "#f4ff9e",
-    "flipDuration": 1.85,
-    "vortexStyle": "particles",
-    "drips": 0.16,
-    "dripLength": 1.15
+    "colorBlack": "#07070b",
+    "colorCobalt": "#1a3cf0",
+    "colorCoral": "#ff6450",
+    "colorYellow": "#ffd21f",
+    "colorMint": "#8ff0cb"
   },
   "pages": [
     {
@@ -71,7 +57,7 @@ window.SITE_DEFAULTS = {
                 "https://res.cloudinary.com/bxhejjp3/image/upload/v1792407395/20260526_180213.jpg",
                 "https://res.cloudinary.com/bxhejjp3/image/upload/v1792407395/20260525_171624.jpg"
               ],
-              "text": "\nkartu su dailininku Dovydu Sabaliausku-Atlikta\n\nTaip parašyta ant sienos viename iš kiemų netoli soboro (Nepriklausomybės a. 5B). Tai yra naujas sienų tapybos darbas \"Kur viskas taps įmanoma\". Fantastinė Kauno panorama, kurią jungia kadaise ilgiausiu pasaulyje vadintas Aleksoto tiltas. Ši istorija mena XIX a., kai Aleksote galiojo Grigaliaus kalendorius, o Kauno pusėje buvo pripažįstamas kitas, Julijaus kalendorius. Laiko skaičiavimas skyrėsi per 13 dienų. Taigi, tai buvo vienintelis pasaulio tiltas, kuriam pereiti reikėjo beveik dviejų savaičių.\n\nPiešiniu siekėm ne tik atspindėti šią istoriją, bet ir užsiminti apie laiko sąlygiškumą. Kad laiko skaičiavimą išradome patys ir jis egzistuoja tik mūsų mintyse. Pirma sugalvojame, tada patikime ir galiausiai - visiems dėl to sutarus - mintis tampa tikrove.\n\nVisa, ką mūsų civilizacija sukūrė, pirmiau buvo pagalvota. Galime stebėti, kaip tikrove tampa kadaise užrašytos visai nerealistinės idėjos, kaip skraidantis kilimas, septinmyliai batai, stebuklingas, viską parodantis snieguolės veidrodis ar kelią rodanti žvakė iš Brolių Grimų pasakų.. Kadaise tai buvo fantastika, magija, o šiandien visai nebestebina kasdien skraidantys lėktuvai, automobiliai ar išmanieji telefonai, atsakantys į bet kokį klausimą, kaip tas stebuklingas snieguolės veidrodis. \n\nDauguma piešinio elementų nebuvo suplanuoti iš anksto. Piešinyje nugulė idėjos iš pokalbių su praeiviais, kurie stabteli pasidalinti mintimis. Kai kurie įsitraukė į patį piešimą ir prisidėjo sukurdami paukščius bei kelis kitus piešinio elementus. Labiausiai džiugina, kad šis darbas tapo kvietimu, proga sustoti ir pasidalinti nekasdieniškomis mintimis, pasikalbėti gilesnėmis temomis. Pasiūlyti pozityvumo, įkvėpimo šio kiemo praeiviui - tokį sienos puošimo tikslą matė ir namo savininkai, todėl kūrybinio proceso metu greta sienos pastatėme staliuką ir dvi, prisėsti kviečiančias kėdes. Šios \"Vieno staliuko kavinės\" lankytojai buvo vaišinami karštu gėrimu, užkandžiais. Galėjo vartyti kultūros žurnalo \"Nemunas\" dovanotą tekstų rinktinę, stebėti kūrybinį procesą arba į jį įsitraukti. Gyvi pokalbiai, bendrystė, tai, kas mus jungia. \n\nPiešinio atsiradimo istorija savotiškai atspindi ir pačio namo statybos istoriją. Taip sako iš savo tėčio perimusi ir toliau viešbučio verslą vystanti vietos savininkė Nora:\n\n\"Šio muralo istorija prasidėjo nuo nedidelio animacinio filmuko veikėjos piešinio su užrašu „Visa ką manai yra įmanoma“. Mintis mums pasirodė labai artima.\nMano tėvai šioje vietoje kuria nuo 1991 metų. Žiūrint į senas nuotraukas sunku patikėti, kiek viskas pasikeitė per tuos metus.\nMano tėtis visada turėjo labai aiškią viziją, ką nori čia sukurti. Net tada, kai aplink buvo statybos, seni pastatai, apsemtas kiemas ir daug neapibrėžtumo, jis matė galutinį rezultatą ir niekada neabejojo, kad vieną dieną jį pasieks. Dėka tikėjimo savo vizija, per daugiau nei tris dešimtmečius, daug darbo, atkaklumo ir tikėjimo savo idėja dėka, ta vizija tapo realybe.\nŽvelgiant į tai šiandien, atrodo, kad muralo žinutė natūraliai susijungė su mūsų šeimos istorija. Dėl to šis projektas mums turi ypatingą prasmę.\" \n\n\nKaip mylėsi - taip ir bus"
+              "text": "\nkartu su dailininku Dovydu Sabaliausku-Atlikta\n\nTaip parašyta ant sienos viename iš kiemų netoli soboro (Nepriklausomybės a. 5B). Tai yra naujas sienų tapybos darbas \"Kur viskas taps įmanoma\". Fantastinė Kauno panorama, kurią jungia kadaise ilgiausiu pasaulyje vadintas Aleksoto tiltas. Ši istorija mena XIX a., kai Aleksote galiojo Grigaliaus kalendorius, o Kauno pusėje buvo pripažįstamas kitas, Julijaus kalendorius. Laiko skaičiavimas skyrėsi per 13 dienų. Taigi, tai buvo vienintelis pasaulio tiltas, kuriam pereiti reikėjo beveik dviejų savaičių.\n\nPiešiniu siekėm ne tik atspindėti šią istoriją, bet ir užsiminti apie laiko sąlygiškumą. Kad laiko skaičiavimą išradome patys ir jis egzistuoja tik mūsų mintyse. Pirma sugalvojame, tada patikime ir galiausiai - visiems dėl to sutarus - mintis tampa tikrove.\n\nVisa, ką mūsų civilizacija sukūrė, pirmiau buvo pagalvota. Galime stebėti, kaip tikrove tampa kadaise užrašytos visai nerealistinės idėjos, kaip skraidantis kilimas, septinmyliai batai, stebuklingas, viską parodantis snieguolės veidrodis ar kelią rodanti žvakė iš Brolių Grimų pasakų.. Kadaise tai buvo fantastika, magija, o šiandien visai nebestebina kasdien skraidantys lėktuvai, automobiliai ar išmanieji telefonai, atsakantys į bet kokį klausimą, kaip tas stebuklingas snieguolės veidrodis. \n\nDauguma piešinio elementų nebuvo suplanuoti iš anksto. Piešinyje nugulė idėjos iš pokalbių su praeiviais, kurie stabteli pasidalinti mintimis. Kai kurie įsitraukė į patį piešimą ir prisidėjo sukurdami paukščius bei kelis kitus piešinio elementus. Labiausiai džiugina, kad šis darbas tapo kvietimu, proga sustoti ir pasidalinti nekasdieniškomis mintimis, pasikalbėti gilesnėmis temomis. Pasiūlyti pozityvumo, įkvėpimo šio kiemo praeiviui - tokį sienos puošimo tikslą matė ir namo savininkai, todėl kūrybinio proceso metu greta sienos pastatėme staliuką ir dvi, prisėsti kviečiančias kėdes. Šios \"Vieno staliuko kavinės\" lankytojai buvo vaišinami karštu gėrimu, užkandžiais. Galėjo vartyti kultūros žurnalo \"Nemunas\" dovanotą tekstų rinktinę, stebėti kūrybinį procesą arba į jį įsitraukti. Gyvi pokalbiai, bendrystė, tai, kas mus jungia. \n\nPiešinio atsiradimo istorija savotiškai atspindi ir pačio namo statybos istoriją. Taip sako iš savo tėčio perimusi ir toliau viešbučio verslą vystanti vietos savininkė Nora:\n\n\"Šio muralo istorija prasidėjo nuo nedidelio animacinio filmuko veikėjos piešinio su užrašu „Visa ką manai yra įmanoma“. Mintis mums pasirodė labai artima.\nMano tėvai šioje vietoje kuria nuo 1991 metų. Žiūrint į senas nuotraukas sunku patikėti, kiek viskas pasikeitė per tuos metus.\nMano tėtis visada turėjo labai aiškią viziją, ką nori čia sukurti. Net tada, kai aplink buvo statybos, seni pastatai, apsemtas kiemas ir daug neapibrėžtumo, jis matė galutinį rezultatą ir niekada neabejojo, kad vieną dieną jį pasieks. Dėka tikėjimo savo vizija, per daugiau nei tris dešimtmečius, daug darbo, atkaklumo ir tikėjimo savo idėja dėka, ta vizija tapo realybe.\nŽvelgiant į tai šiandien, atrodo, kad muralo žinutė natūraliai susijungė su mūsų šeimos istorija. Dėl to šis projektas mums turi ypatingą prasmę.\" \n\n\nKaip mylėsi - taip ir bus"
             },
             {
               "title": "ieškok kažko",
@@ -131,7 +117,8 @@ window.SITE_DEFAULTS = {
             "y": 60.56,
             "w": 22.63,
             "z": 2
-          }
+          },
+          "title": "Praėjimas"
         },
         {
           "type": "stacks",
@@ -164,7 +151,8 @@ window.SITE_DEFAULTS = {
             "y": 64.86,
             "w": 22.12,
             "z": 2
-          }
+          },
+          "title": "Dėkingumas"
         },
         {
           "type": "stacks",
@@ -322,7 +310,7 @@ window.SITE_DEFAULTS = {
       "bg": {
         "particlesOff": false
       },
-      "layout": "free",
+      "layout": "journey",
       "boxes": {
         "title": {
           "x": 2.88,

@@ -217,6 +217,8 @@
   })();
 
   window.Stacks = {
+    sized,
+    Lightbox,
     render,
     bind,
     isOpen: () => !!active,
