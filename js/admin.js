@@ -214,7 +214,7 @@
           <textarea rows="12" class="adm__mono" data-timeline="${bp}">${esc(txt)}</textarea></label>`;
       }
       if (b.type === "text") body += field("Text (blank line = new paragraph)", `${bp}.body`, { area: true, rows: 6 });
-      if (b.type === "video") body += field("YouTube / Vimeo link", `${bp}.url`) + (p.layout === "journey" ? field("Title", `${bp}.title`) : "");
+      if (b.type === "video") body += field("YouTube / Vimeo link", `${bp}.url`) + (p.layout === "journey" ? field("Title", `${bp}.title`) + field("Text under the video (optional). Short lines become a moving poem, “role - name” lines become credits, a blank line starts a new part", `${bp}.text`, { area: true, rows: 10 }) : "");
       if (b.type === "stacks") {
         body += (b.groups || []).map((g, gi) => {
           const gp = `${bp}.groups.${gi}`;

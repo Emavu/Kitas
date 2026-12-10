@@ -126,6 +126,7 @@ html.has-admin .journey__stage, html.has-admin #galaxy { width: calc(100% - 400p
 .plane__hint { color: var(--coral); font-weight: 800; }
 .plane--big { font-size: 11vw; font-stretch: 120%; background: var(--plate); color: var(--plate-ink); }
 
+.stop--end .plane--big { font-size: 7.4vw; } /* a long word, kept on one line */
 .plane--main { padding: 0; border: 0; background: var(--plate); display: block; }
 .plane--main img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .plane--side { object-fit: cover; max-width: none; }
@@ -210,6 +211,38 @@ html.has-admin .journey__stage, html.has-admin #galaxy { width: calc(100% - 400p
 .sheet__photos .stack__img { width: 100%; margin: 0 0 calc(var(--u) * 2); min-height: calc(var(--u) * 12); background: var(--plate); cursor: zoom-in; break-inside: avoid; }
 .sheet__video { grid-column: 1 / -1; aspect-ratio: 16 / 9; max-height: 76vh; background: var(--black); }
 .sheet__video iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+/* text under a video: a poem that writes itself, then prose and credits */
+.verses { grid-column: 1 / -1; display: grid; gap: calc(var(--u) * 12); padding: calc(var(--u) * 6) 0; }
+.poem { display: grid; gap: calc(var(--u) * 9); }
+.verse { margin: 0 0 0 calc(var(--step) * 5vw); }
+.verse__all { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.verse__small { display: block; margin-bottom: calc(var(--u) * 2); font-weight: 200; font-size: calc(var(--t1) * 2); line-height: 1.2; }
+.verse__small span, .verse__big span { display: inline-block; }
+.verse__big { display: block; width: fit-content; max-width: 100%; padding: 0.1em 0.2em 0.16em; background: var(--plate); color: var(--plate-ink); font: 800 min(calc(var(--t1) * 6), calc(72vw / var(--len)))/1.12 var(--display); font-stretch: 110%; letter-spacing: -0.02em; }
+.verse__w { white-space: nowrap; }
+.colophon { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: calc(var(--u) * 6) calc(var(--u) * 3); }
+.colophon__text { grid-column: 1 / 6; font-size: calc(var(--t1) * 1.125); line-height: 1.55; }
+.colophon__text p { margin: 0 0 calc(var(--u) * 2); }
+.colophon__text p:last-child { margin: 0; font-weight: 800; }
+.credits { grid-column: 7 / -1; margin: 0; }
+.credits div { display: grid; grid-template-columns: 2fr 3fr; gap: calc(var(--u) * 2); align-items: baseline; padding: calc(var(--u) * 1.5) 0; border-top: 2px solid currentColor; }
+.credits dt { font-weight: 200; }
+.credits dd { margin: 0; font-weight: 800; font-size: calc(var(--t1) * 1.5); line-height: 1.15; overflow-wrap: anywhere; }
+
+.is-waiting .verse__small span { opacity: 0; transform: translateX(-0.8em); }
+.is-waiting .verse__big { clip-path: inset(0 100% 0 0); }
+.is-waiting .verse__w > span { opacity: 0; transform: translateY(0.7em) rotate(14deg); }
+.is-in .verse__small span { opacity: 1; transform: none; transition: opacity 0.4s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); transition-delay: calc(var(--c) * 70ms); }
+.is-in .verse__big { clip-path: inset(0); transition: clip-path 0.7s 0.3s cubic-bezier(0.7, 0, 0.2, 1); }
+/* the letters arrive, then one ripple runs through them like a serpent */
+.is-in .verse__w > span { opacity: 1; transform: none; animation: letter-in 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) backwards, letter-wave 0.9s ease-in-out; animation-delay: calc(0.5s + var(--c) * 32ms), calc(1.5s + var(--c) * 45ms); }
+@keyframes letter-in { from { opacity: 0; transform: translateY(0.7em) rotate(14deg); } }
+@keyframes letter-wave { 30% { transform: translateY(-0.09em) rotate(-4deg); } 70% { transform: translateY(0.06em) rotate(3deg); } }
+.credits.is-waiting div, .colophon__text.is-waiting { opacity: 0; transform: translateY(calc(var(--u) * 3)); }
+.credits.is-in div, .colophon__text.is-in { opacity: 1; transform: none; transition: opacity 0.5s, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); transition-delay: calc(var(--c, 0) * 80ms); }
+[data-tier="3"] .is-in .verse__w > span { animation: none; }
+
 .sheet__next {
   grid-column: 1 / -1;
   margin: calc(var(--u) * 4) calc(var(--gutter) * -1) 0;
@@ -255,6 +288,7 @@ html.has-admin .journey__stage, html.has-admin #galaxy { width: calc(100% - 400p
 @media (max-aspect-ratio: 9/10) {
   .plane--name { font-size: 11.4vw; font-stretch: 100%; }
   .plane--big { font-size: 16vw; font-stretch: 100%; }
+  .stop--end .plane--big { font-size: 11.5vw; }
   .plane--label { max-width: 88vw; padding: calc(var(--u) * 1.5) calc(var(--u) * 2); }
   .plane__title { font-size: calc(var(--t1) * 1.75); font-stretch: 100%; }
   .plane--end .plane__mail { font-size: calc(var(--t1) * 1.25); font-weight: 800; padding: var(--u) calc(var(--u) * 2); }
@@ -263,6 +297,7 @@ html.has-admin .journey__stage, html.has-admin #galaxy { width: calc(100% - 400p
 @media (max-width: 900px) {
   html.has-admin .journey__stage, html.has-admin #galaxy { width: 100%; }
   .sheet__text, .sheet__photos { grid-column: 1 / -1; }
+  .colophon__text, .credits { grid-column: 1 / -1; }
   .no-text .sheet__photos { columns: 2; }
   .sheet__head { grid-column: 1 / 11; }
 }
@@ -274,6 +309,11 @@ html.has-admin .journey__stage, html.has-admin #galaxy { width: calc(100% - 400p
   .sheet__photos, .no-text .sheet__photos { columns: 1; }
   .sheet__close { right: calc(var(--u) * 2); width: calc(var(--u) * 6); height: calc(var(--u) * 6); }
   .sheet__in { gap: calc(var(--u) * 4) calc(var(--u) * 2); }
+  .verses { gap: calc(var(--u) * 8); padding: calc(var(--u) * 2) 0; }
+  .poem { gap: calc(var(--u) * 6); }
+  .verse { margin-left: calc(var(--step) * 2vw); }
+  .verse__small { font-size: calc(var(--t1) * 1.25); margin-bottom: var(--u); }
+  .verse__big { font-size: min(calc(var(--t1) * 4), calc(94vw / var(--len))); font-stretch: 100%; }
   .index__ch { padding-top: calc(var(--u) * 4); }
   .index__ch:first-child { padding-top: calc(var(--u) * 10); }
   /* chapters become a thin strip along the bottom edge */

@@ -2,7 +2,7 @@
 window.SITE_DEFAULTS = {
   "site": {
     "name": "Ramūnas Vaicekauskas",
-    "role": "Tarpdisciplininis menininkas · Kaunas",
+    "role": "Tarpdisciplininis kūrėjas",
     "email": "ramunas.va@yahoo.com",
     "links": [
       {
@@ -21,14 +21,14 @@ window.SITE_DEFAULTS = {
     "cardSize": 1,
     "parallax": 1,
     "serpentSize": 1,
-    "serpentCoil": 1,
-    "serpentSpeed": 1,
-    "planets": 1,
+    "serpentCoil": 0.65,
+    "serpentSpeed": 0.45,
+    "planets": 0.65,
     "stars": 1,
     "textScale": 1,
     "gridColumns": 5,
-    "stackRotation": 3,
-    "stackSpread": 0,
+    "stackRotation": 9,
+    "stackSpread": 8,
     "colorBlack": "#07070b",
     "colorCobalt": "#1a3cf0",
     "colorCoral": "#ff6450",
@@ -152,7 +152,8 @@ window.SITE_DEFAULTS = {
             "w": 22.12,
             "z": 2
           },
-          "title": "Dėkingumas"
+          "title": "Dėkingumas",
+          "text": "GYVENIMAS YRA DOSNUS IR BEGALINIS NUOTYKIS\nKAD MAN TAIP NUTIKS - NIEKAD NEBŪČIAU PAGALVOJĘS\nNIEKAS NESIKARTOJA, KIEKVIENA DIENA - TAI ĮŽANGA\nVISAI ČIA PAT, UŽ KAMPO: NEREGĖTAS ATRADIMAS...\n\n\nTai yra eilės apie mano Didįjį Atradimą, ilgai laukusios savo dienos šviesos.. Ir šiandien sugrįžta saulė, dienos pradeda ilgėti. Kelionė prasideda...\nDėkoju visiems už prisilietimus ir prisidėjimus! \n\nreperis - Ramūnas\nlakštingala - Skaidra\ninstrumentalas - 90s flav\ngarso meistras - 5KINGS\nšviesos sūkurys - Ieva Voroneckytė\nirašyta - Shiaure records"
         },
         {
           "type": "stacks",
@@ -1008,7 +1009,7 @@ window.SITE_DEFAULTS = {
     {
       "slug": "kitasfylmas",
       "title": "Kitas fylmas",
-      "hidden": false,
+      "hidden": true,
       "intro": "Slaptas puslapis — pasiekiamas tik per nuorodą. Jo nėra meniu.",
       "blocks": [
         {
@@ -1178,8 +1179,8 @@ window.SITE_DEFAULTS = {
       "layout": "free",
       "boxes": {
         "title": {
-          "x": 3.02,
-          "y": 4.02,
+          "x": 3.05,
+          "y": 3.05,
           "w": 96.98,
           "z": 3
         },
@@ -1190,7 +1191,10 @@ window.SITE_DEFAULTS = {
           "z": 3
         }
       },
-      "bg": {}
+      "bg": {
+        "image": "https://res.cloudinary.com/bxhejjp3/image/upload/v1796897586/juoda.png",
+        "imageOpacity": 1
+      }
     },
     {
       "slug": "naujas-1",

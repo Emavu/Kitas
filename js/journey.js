@@ -40,7 +40,7 @@
         kind: "project", world: now, title: g.title || "", meta: (g.year || "").replace(/[,\s]+$/, ""),
         text: g.text || "", images: g.images.filter(Boolean)
       }));
-      if (thumb) list.push({ kind: "video", world: now, title: b.title || "Video", meta: "", url: b.url, images: [thumb] });
+      if (thumb) list.push({ kind: "video", world: now, title: b.title || "Video", meta: "", text: b.text || "", url: b.url, images: [thumb] });
       if (text) list.push({ kind: "project", world: now, title: String(b.body).trim().split("\n")[0].slice(0, 60), meta: "", text: b.body, images: [] });
     });
     list.push({ kind: "end", world: "black", title: "Kontaktai" });
@@ -66,7 +66,7 @@
         <h1 class="plane plane--name" data-p="name1" aria-label="${esc(site.name)}">${esc(a)}</h1>
         <p class="plane plane--name plane--name2" data-p="name2" aria-hidden="true">${esc(b.join(" "))}</p>
         <div class="plane plane--role" data-p="role"><p>${esc(site.role)}</p>${page.intro ? `<p>${esc(page.intro)}</p>` : ""}
-          <p class="plane__hint">Slink ir sek paskui žaltį ${ICONS.arrowDown}</p></div>`;
+          <p class="plane__hint">Slinkite ir sekite paskui žaltį ${ICONS.arrowDown}</p></div>`;
     }
     if (s.kind === "chapter") {
       return s.title.split(/\s+/).map((w, k) => {
@@ -77,7 +77,7 @@
     if (s.kind === "end") {
       const links = (site.links || []).filter((l) => l.label && l.url);
       return `
-        <p class="plane plane--big" data-p="big0">Rašyk</p>
+        <p class="plane plane--big" data-p="big0">Susisiekite</p>
         <div class="plane plane--end" data-p="end">
           <a class="plane__mail" href="mailto:${esc(site.email)}">${esc(site.email)}</a>
           ${links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ${ICONS.arrowUpRight}</a>`).join("")}
@@ -326,6 +326,60 @@
     window.scrollTo({ top: s.i * pPx, behavior: smooth ? "smooth" : "auto" });
   }
 
+  // ---------- text under a video: poem, prose and credits ----------
+  // Nothing to mark up: parts are told apart by how they are written.
+  //   SHORT or CAPITAL lines  → verses, set large, letter by letter
+  //   role - name             → credits
+  //   anything else           → ordinary paragraphs
+  const CREDIT = /^(.{2,40}?)\s+[-–—]\s+(.+)$/;
+
+  function verse(line, n) {
+    // the turn of the line (after the last dash, comma or colon; else its last word) is set big
+    const l = line.replace(/\s+-\s+/g, " – ");
+    const m = l.match(/^(.*(?:\s–|[,:;]))\s+(.+)$/) || l.match(/^(.*)\s+(\S+)$/) || [l, "", l];
+    const words = m[2].split(/\s+/), longest = Math.max(...words.map((w) => w.length));
+    let c = 0;
+    const big = words.map((w) => `<span class="verse__w">${[...w].map((ch) => `<span style="--c:${c++}">${esc(ch)}</span>`).join("")}</span>`).join(" ");
+    return `<p class="verse" style="--len:${longest};--step:${n % 4}"><span class="verse__all">${esc(l)}</span><span aria-hidden="true">${m[1] ? `<span class="verse__small">${m[1].split(/\s+/).map((w, k) => `<span style="--c:${k}">${esc(w)}</span>`).join(" ")}</span>` : ""}<span class="verse__big">${big}</span></span></p>`;
+  }
+
+  function verses(text) {
+    let n = 0, html = "", open = "";
+    const part = (kind, inner) => {
+      if (open !== kind) { if (open) html += "</div>"; html += `<div class="${kind === "poem" ? "poem" : "colophon"}">`; open = kind; }
+      html += inner;
+    };
+    String(text).replace(/\r/g, "").trim().split(/\n\s*\n+/).forEach((block) => {
+      const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
+      const caps = lines.every((l) => /\p{L}/u.test(l) && l === l.toUpperCase());
+      if (!caps && lines.length > 1 && lines.every((l) => CREDIT.test(l))) {
+        part("end", `<dl class="credits">${lines.map((l, k) => { const m = l.match(CREDIT); return `<div style="--c:${k}"><dt>${esc(m[1])}</dt><dd>${esc(m[2])}</dd></div>`; }).join("")}</dl>`);
+      } else if (caps || (lines.length > 1 && lines.every((l) => l.length <= 64))) {
+        part("poem", lines.map((l) => verse(l, n++)).join(""));
+      } else part("end", `<div class="colophon__text">${lines.map((l) => App.paras(l)).join("")}</div>`);
+    });
+    return `<div class="verses">${html}${open ? "</div>" : ""}</div>`;
+  }
+
+  // each line plays once, when it is scrolled into view
+  let watcher = null;
+  function animateVerses() {
+    if (watcher) watcher.disconnect();
+    // a plate is only as wide as its longest row of words
+    sheet.querySelectorAll(".verse__big").forEach((el) => {
+      const right = Math.max(...[...el.children].map((w) => w.offsetLeft + w.offsetWidth)) - el.offsetLeft;
+      el.style.width = Math.ceil(right + parseFloat(getComputedStyle(el).paddingRight)) + 1 + "px";
+    });
+    const parts = sheet.querySelectorAll(".verse, .credits, .colophon__text");
+    if (!parts.length || reduced) return;
+    watcher = new IntersectionObserver((seen) => seen.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("is-in");
+      watcher.unobserve(e.target);
+    }), { root: sheet, rootMargin: "0px 0px -12% 0px" });
+    parts.forEach((el) => { el.classList.add("is-waiting"); watcher.observe(el); });
+  }
+
   // ---------- one project, opened ----------
   let sheet = null, openStop = null;
   const isSheet = () => !!sheet && sheet.classList.contains("is-open");
@@ -374,11 +428,12 @@
     raise(`
       <article class="sheet__in${s.text ? "" : " no-text"}">
         <header class="sheet__head"><h2>${esc(s.title)}</h2>${s.meta ? `<p>${esc(s.meta)}</p>` : ""}</header>
-        ${s.text ? `<div class="sheet__text">${App.paras(s.text)}</div>` : ""}
-        ${vid ? `<div class="sheet__video"><iframe src="${esc(vid)}?autoplay=1" title="${esc(s.title)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>` : ""}
+        ${s.text && !vid ? `<div class="sheet__text">${App.paras(s.text)}</div>` : ""}
+        ${vid ? `<div class="sheet__video"><iframe src="${esc(vid)}?autoplay=1" title="${esc(s.title)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>${s.text ? verses(s.text) : ""}` : ""}
         ${photos.length ? `<div class="sheet__photos">${photos.map((u, k) => `<img class="stack__img" src="${pic(u, 900)}" data-full="${pic(u, 2000)}" alt="${esc(s.title)} ${k + 1}"${k > 2 ? ' loading="lazy"' : ""} decoding="async">`).join("")}</div>` : ""}
         ${next && next !== s ? `<button type="button" class="sheet__next" data-sheet-open="${next.i}"><span>Toliau</span>${esc(next.title)}</button>` : ""}
       </article>`, ev, s.title, s.world);
+    animateVerses();
     if (inside) goTo(i, false);
   }
 
@@ -456,6 +511,7 @@
 
   window.Journey = {
     render, mount, unmount, map, goTo, size,
+    settle() { if (on()) p = window.scrollY / pPx; },
     isOpen: isSheet,
     back: dropSheet,
     // main photos in order of appearance, for the loading screen

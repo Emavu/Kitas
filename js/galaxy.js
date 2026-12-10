@@ -22,7 +22,7 @@
   let W = 1, H = 1, dprNow = 1;
   let P = {}, B = {};
   let worlds = [{ z: -1e9, world: "black" }], items = { n: 0 }, sceneKey = "";
-  let time = 0, last = 0, tick = 0, slow = 0;
+  let time = 0, swim = 0, last = 0, tick = 0, slow = 0;
   const view = { cz: 0, mx: 0, my: 0, vel: 0 };
 
   // ---------- the path and the camera (same maths as in the shaders) ----------
@@ -53,7 +53,7 @@
   }
 
   const amp = () => { const a = Math.min(1, W / H / 1.2); return [2.7 * a, 2.1]; };
-  const serpentTime = () => time * 0.3 * (cfg.serpentSpeed ?? 1);
+  const serpentTime = () => swim; // own clock, so changing the speed never makes it jump
   const headZ = () => view.cz + AHEAD + Math.sin(time * 0.35) * 1.2 + Math.min(4, Math.abs(view.vel) * 0.12);
   function head() {
     const d = 0.6, z = headZ() - d, a = z * 0.42 * (cfg.serpentCoil ?? 1) + serpentTime();
@@ -361,7 +361,7 @@
     last = t;
     if (paused || ms <= 0) return;
     const dt = Math.min(ms / 1000, 0.1);
-    time += dt * (reduced ? 0.15 : 1);
+    time += dt * (reduced ? 0.15 : 1); swim += dt * (reduced ? 0.15 : 1) * 0.3 * (cfg.serpentSpeed ?? 1);
     const moving = onFrame ? onFrame(dt, time) : false;
     cam = cameraAt(view.cz, view.mx, view.my);
     if (Galaxy.afterCamera) Galaxy.afterCamera(dt);

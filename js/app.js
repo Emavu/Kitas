@@ -109,7 +109,7 @@
       const src = b.url ? videoEmbed(b.url) : null;
       const media = src
         ? `<iframe src="${esc(src)}" title="${esc(b.heading || "Video")}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
-        : `<div class="video__empty"><span>Video</span><small>Įklijuok YouTube ar Vimeo nuorodą administravimo skydelyje</small></div>`;
+        : `<div class="video__empty"><span>Video</span><small>Įklijuokite YouTube ar Vimeo nuorodą administravimo skydelyje</small></div>`;
       return `<section class="block block--video reveal"${sid}>${head}<div class="video">${media}</div></section>`;
     }
     if (b.type === "stacks") {
@@ -190,7 +190,7 @@
     if (free) {
       Free.ensureBoxes(page);
       const items = [
-        { key: "title", type: "title", box: page.boxes.title, html: `<p class="hero__kicker">${page.hidden ? "Tik su nuoroda" : esc(site.name)}</p><h1 class="hero__title">${esc(page.title)}</h1>` },
+        { key: "title", type: "title", box: page.boxes.title, html: `${page.hidden ? "" : `<p class="hero__kicker">${esc(site.name)}</p>`}<h1 class="hero__title">${esc(page.title)}</h1>` },
         { key: "intro", type: "intro", box: page.boxes.intro, html: page.intro ? `<p class="free__intro">${esc(page.intro)}</p>` : "" }
       ];
       (page.blocks || []).forEach((b, i) => {
@@ -207,7 +207,7 @@
 
     const hero = page.slug
       ? `<section class="hero hero--page">
-           <p class="hero__kicker">${page.hidden ? "Tik su nuoroda" : esc(site.name)}</p>
+           ${page.hidden ? "" : `<p class="hero__kicker">${esc(site.name)}</p>`}
            <h1 class="hero__title">${esc(page.title)}</h1>
            ${page.intro ? `<p class="hero__lede">${esc(page.intro)}</p>` : ""}
          </section>`
@@ -216,7 +216,7 @@
            <div class="hero__aside">
              <p class="hero__role">${esc(site.role)}</p>
              ${page.intro ? `<p class="hero__lede">${esc(page.intro)}</p>` : ""}
-             <p class="hero__scroll">Slink žemyn ${ICONS.arrowDown}</p>
+             <p class="hero__scroll">Slinkite žemyn ${ICONS.arrowDown}</p>
            </div>
          </section>`;
 
@@ -228,7 +228,7 @@
     const links = (site.links || []).filter((l) => l.label && l.url);
     return `
       <footer class="foot reveal" id="kontaktai">
-        <p class="foot__label">Rašyk</p>
+        <p class="foot__label">Susisiekite</p>
         <a class="foot__mail" href="mailto:${esc(site.email)}">${esc(site.email)}</a>
         ${links.length ? `<ul class="foot__big">${links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}<span>${ICONS.arrowUpRight}</span></a></li>`).join("")}</ul>` : ""}
         <div class="foot__row"><span>© ${new Date().getFullYear()} ${esc(site.name)}</span></div>
@@ -300,6 +300,7 @@
         const y = window.scrollY;
         renderPage();
         window.scrollTo(0, y);
+        Journey.settle(); // stay where the editor was, no flight from the start
       }, 200);
     }
   });
