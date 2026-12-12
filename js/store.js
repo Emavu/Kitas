@@ -1,6 +1,6 @@
 /* Content store: published content.js + an optional local draft (this browser only). */
 (function () {
-  const KEY = "rv-draft-v1", BASE = "rv-draft-base", OLD = "rv-draft-old";
+  const KEY = "rv-draft-v1", BASE = "rv-draft-base", OLD = "rv-draft-old", KEPT = "rv-drafts-kept";
   // every setting of the galaxy look, with its starting value
   const DEFAULTS = {
     look: "galaxy", pace: 1, cardSize: 1, parallax: 1,
@@ -29,7 +29,8 @@
   }
 
   // A draft belongs to the published content it was started from. Once something newer is
-  // published, that draft is out of date: it is dropped and the newest site shows.
+  // published, the draft is put aside (the two latest are kept, Admin → Publish can bring
+  // one back) and the newest site shows.
   const stamp = (() => {
     const s = JSON.stringify(window.SITE_DEFAULTS);
     let h = 5381;
@@ -38,8 +39,14 @@
   })();
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw && localStorage.getItem(BASE) !== stamp) localStorage.removeItem(KEY);
-    localStorage.removeItem(OLD); // older versions are not kept any more
+    if (raw && localStorage.getItem(BASE) !== stamp) {
+      if (!same(JSON.parse(raw), window.SITE_DEFAULTS)) { // a draft that was published needs no keeping
+        const kept = JSON.parse(localStorage.getItem(KEPT) || "[]");
+        localStorage.setItem(KEPT, JSON.stringify([{ at: Date.now(), data: raw }].concat(kept).slice(0, 2)));
+      }
+      localStorage.removeItem(KEY);
+    }
+    localStorage.removeItem(OLD); // the single kept draft of earlier versions
   } catch (e) {}
 
   const published = migrate(clone(window.SITE_DEFAULTS));
@@ -93,6 +100,17 @@
       } catch (e) { return false; }
       listeners.forEach((fn) => fn("saved"));
       return true;
+    },
+
+    // up to two drafts put aside when newer content was published, newest first
+    keptDrafts() {
+      try { return JSON.parse(localStorage.getItem(KEPT) || "[]"); } catch (e) { return []; }
+    },
+    restoreKept(i) {
+      const list = this.keptDrafts(), one = list.splice(i, 1)[0];
+      if (!one) return;
+      try { localStorage.setItem(KEPT, JSON.stringify(list)); } catch (e) {}
+      this.replace(JSON.parse(one.data));
     },
 
     // is this (e.g. the content.js now on GitHub) what the site started with, or what is being edited?

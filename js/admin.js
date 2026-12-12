@@ -334,6 +334,7 @@
       ${ghKey() ? `<button type="button" class="adm__btn adm__btn--ghost" data-act="gh-forget">Remove GitHub key</button>`
       : `<label class="adm__field"><span>GitHub key</span><input type="password" id="adm-gh" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
         <button type="button" class="adm__btn adm__btn--ghost" data-act="gh-save">Keep key in this browser</button>`}
+      ${Store.keptDrafts().map((k, i) => `<button type="button" class="adm__btn adm__btn--ghost" data-act="restore" data-i="${i}">Bring back draft of ${new Date(k.at).toLocaleString("lt-LT", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })}</button>`).join("")}
     </fieldset>
     <details class="adm__group adm__more"><summary>Backup</summary>
       <button type="button" class="adm__btn adm__btn--ghost" data-act="download">Download content.js</button>
@@ -565,6 +566,7 @@
     if (act === "copy-url") return copy(panel.querySelector("#adm-url").textContent, b);
     if (act === "copy-json") return copy(JSON.stringify(D(), null, 2), b);
     if (act === "download") return download();
+    if (act === "restore") { Store.restoreKept(i); pageIdx = 0; render(); return say("Draft brought back."); }
     if (act === "save") return say(Store.saveNow() ? "Draft saved in this browser. Visitors don't see it until you publish." : "This browser would not save the draft (private mode or full storage).", !Store.hasDraft());
     if (act === "publish") return publish(b);
     if (act === "gh-save") {
