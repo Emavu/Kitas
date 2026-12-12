@@ -29,7 +29,7 @@
   }
 
   // A draft belongs to the published content it was started from. Once something newer is
-  // published, the draft is set aside (Admin → Publish can bring it back) and the new site shows.
+  // published, that draft is out of date: it is dropped and the newest site shows.
   const stamp = (() => {
     const s = JSON.stringify(window.SITE_DEFAULTS);
     let h = 5381;
@@ -38,11 +38,8 @@
   })();
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw && localStorage.getItem(BASE) !== stamp) {
-      // the draft itself was published: nothing to keep. Otherwise set it aside.
-      if (!same(JSON.parse(raw), window.SITE_DEFAULTS)) localStorage.setItem(OLD, raw);
-      localStorage.removeItem(KEY);
-    }
+    if (raw && localStorage.getItem(BASE) !== stamp) localStorage.removeItem(KEY);
+    localStorage.removeItem(OLD); // older versions are not kept any more
   } catch (e) {}
 
   const published = migrate(clone(window.SITE_DEFAULTS));
@@ -101,15 +98,6 @@
     // is this (e.g. the content.js now on GitHub) what the site started with, or what is being edited?
     isPublished: (d) => same(d, window.SITE_DEFAULTS),
     isEditing: (d) => same(d, data),
-
-    // the draft that was set aside when newer content was published
-    oldDraft() {
-      try { return localStorage.getItem(OLD); } catch (e) { return null; }
-    },
-    restoreOld() {
-      const raw = this.oldDraft();
-      if (raw) this.replace(JSON.parse(raw));
-    },
 
     discardDraft() {
       clearTimeout(saveTimer);

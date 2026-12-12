@@ -334,7 +334,6 @@
       ${ghKey() ? `<button type="button" class="adm__btn adm__btn--ghost" data-act="gh-forget">Remove GitHub key</button>`
       : `<label class="adm__field"><span>GitHub key</span><input type="password" id="adm-gh" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
         <button type="button" class="adm__btn adm__btn--ghost" data-act="gh-save">Keep key in this browser</button>`}
-      ${Store.oldDraft() ? `<button type="button" class="adm__btn adm__btn--ghost" data-act="restore">Bring back my earlier draft</button>` : ""}
     </fieldset>
     <details class="adm__group adm__more"><summary>Backup</summary>
       <button type="button" class="adm__btn adm__btn--ghost" data-act="download">Download content.js</button>
@@ -580,7 +579,6 @@
       try { localStorage.removeItem(GH_KEY); } catch (err) {}
       return render();
     }
-    if (act === "restore") { Store.restoreOld(); pageIdx = 0; return render(); }
     if (act === "discard") {
       if (armed(b)) { Store.discardDraft(); render(); }
     }
