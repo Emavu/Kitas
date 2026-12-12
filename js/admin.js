@@ -331,20 +331,10 @@
 
   function publishTab() {
     return `<fieldset class="adm__group"><legend>Publish</legend>
-      <p class="adm__note"><b>Save draft</b> keeps your edits in this browser only (they are also kept as you type).
-      <b>Publish</b> puts them on the site for everyone, about a minute later.</p>
-      ${ghKey() ? `<p class="adm__note">Publishing is set up in this browser.</p>
-        <button type="button" class="adm__btn adm__btn--ghost" data-act="gh-forget">Remove the GitHub key from this browser</button>`
-      : `<p class="adm__note">To publish from this browser, add a GitHub key once:</p>
-        <ol class="adm__steps">
-          <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token</a>.</li>
-          <li>Repository access: <b>Only select repositories</b> → <code>${esc(REPO.split("/")[1])}</code>.</li>
-          <li>Permissions → Repository → <b>Contents: Read and write</b>. Generate, copy it.</li>
-        </ol>
-        <label class="adm__field"><span>GitHub key</span><input type="password" id="adm-gh" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+      ${ghKey() ? `<button type="button" class="adm__btn adm__btn--ghost" data-act="gh-forget">Remove GitHub key</button>`
+      : `<label class="adm__field"><span>GitHub key</span><input type="password" id="adm-gh" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
         <button type="button" class="adm__btn adm__btn--ghost" data-act="gh-save">Keep key in this browser</button>`}
-      ${Store.oldDraft() ? `<button type="button" class="adm__btn adm__btn--ghost" data-act="restore">Bring back my earlier draft</button>
-        <p class="adm__note">Newer content was published, so the draft you had in this browser was set aside. Nothing is lost.</p>` : ""}
+      ${Store.oldDraft() ? `<button type="button" class="adm__btn adm__btn--ghost" data-act="restore">Bring back my earlier draft</button>` : ""}
     </fieldset>
     <details class="adm__group adm__more"><summary>Backup</summary>
       <button type="button" class="adm__btn adm__btn--ghost" data-act="download">Download content.js</button>
@@ -377,7 +367,7 @@
     if (!key) {
       tab = "publish";
       render();
-      return say("Add a GitHub key below first. It is needed once in each browser.", true);
+      return say("Add the GitHub key first.", true);
     }
     const api = `https://api.github.com/repos/${REPO}/contents/${FILE}`;
     const head = { Authorization: `Bearer ${key}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
@@ -404,7 +394,7 @@
       if (!put.ok) throw new Error(`GitHub answered ${put.status}. Nothing was published.`);
       force = 0;
       Store.saveNow();
-      say("Published. The site shows it in about a minute.");
+      say("Published. Live in about a minute.");
       const s = panel.querySelector("#adm-status");
       if (s) s.textContent = "Published";
     } catch (err) {
@@ -583,7 +573,7 @@
       if (!/^(github_pat_|ghp_)\w{20,}$/.test(v)) return say("That doesn't look like a GitHub key (it starts with github_pat_).", true);
       try { localStorage.setItem(GH_KEY, v); } catch (err) {}
       render();
-      return say("Key kept in this browser. Publish is ready.");
+      return say("Key saved.");
     }
     if (act === "gh-forget") {
       if (!armed(b)) return;
