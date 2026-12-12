@@ -9,6 +9,11 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  // Every work has its own address, /darbai/<name>, so it can be found and shared.
+  // tools/build-seo.mjs makes the same names for the search pages: keep the two alike.
+  const LT = { ą: "a", č: "c", ę: "e", ė: "e", į: "i", š: "s", ų: "u", ū: "u", ž: "z" };
+  const slugOf = (s) => String(s || "").toLowerCase().replace(/[ąčęėįšųūž]/g, (c) => LT[c])
+    .normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
   const ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
   let stops = [], root = null, track = null, page = null;
@@ -44,6 +49,15 @@
       if (text) list.push({ kind: "project", world: now, title: String(b.body).trim().split("\n")[0].slice(0, 60), meta: "", text: b.body, images: [] });
     });
     list.push({ kind: "end", world: "black", title: "Kontaktai" });
+    const seen = {};
+    list.forEach((s) => {
+      if (s.kind !== "project" && s.kind !== "video") return;
+      const base = slugOf(s.title) || "darbas";
+      let k = base, n2 = 2;
+      while (seen[k]) k = `${base}-${n2++}`;
+      seen[k] = 1;
+      s.slug = k;
+    });
     let z = 0;
     list.forEach((s, i) => {
       if (i) z += s.kind === "chapter" || s.kind === "end" ? GATE : STEP;
@@ -381,7 +395,7 @@
   }
 
   // ---------- one project, opened ----------
-  let sheet = null, openStop = null;
+  let sheet = null, openStop = null, baseTitle = "";
   const isSheet = () => !!sheet && sheet.classList.contains("is-open");
 
   function ensureSheet() {
@@ -400,7 +414,8 @@
     });
   }
 
-  function raise(html, ev, label, colour) {
+  // url: the address shown while it is open; land: the visitor arrived straight at that address
+  function raise(html, ev, label, colour, url, land) {
     ensureSheet();
     sheet.innerHTML = `<button type="button" class="sheet__close" data-sheet-close aria-label="Grįžti į kelionę">${ICONS.close}</button>${html}`;
     sheet.dataset.world = colour;
@@ -412,13 +427,17 @@
       void sheet.offsetHeight;
       sheet.classList.add("is-open");
       document.documentElement.classList.add("is-locked");
-      history.pushState({ rvSheet: true }, "", location.href);
+      baseTitle = document.title;
+      if (land) history.replaceState(null, "", url);
+      else history.pushState({ rvSheet: true }, "", url || location.href);
       setTimeout(() => { if (isSheet()) Galaxy.pause(true); }, 750);
     }
+    else if (url) history.replaceState(history.state, "", url);
+    document.title = `${cap(label)} — ${Store.data.site.name}`;
     sheet.querySelector("[data-sheet-close]").focus({ preventScroll: true });
   }
 
-  function showProject(i, inside, ev) {
+  function showProject(i, inside, ev, land) {
     const s = stops[i];
     if (!s) return;
     openStop = s;
@@ -432,7 +451,7 @@
         ${vid ? `<div class="sheet__video"><iframe src="${esc(vid)}?autoplay=1" title="${esc(s.title)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>${s.text ? verses(s.text) : ""}` : ""}
         ${photos.length ? `<div class="sheet__photos">${photos.map((u, k) => `<img class="stack__img" src="${pic(u, 900)}" data-full="${pic(u, 2000)}" alt="${esc(s.title)} ${k + 1}"${k > 2 ? ' loading="lazy"' : ""} decoding="async">`).join("")}</div>` : ""}
         ${next && next !== s ? `<button type="button" class="sheet__next" data-sheet-open="${next.i}"><span>Toliau</span>${esc(next.title)}</button>` : ""}
-      </article>`, ev, s.title, s.world);
+      </article>`, ev, s.title, s.world, `/darbai/${s.slug}`, land);
     animateVerses();
     if (inside) goTo(i, false);
   }
@@ -462,6 +481,8 @@
     if (!isSheet()) return false;
     Galaxy.pause(false);
     sheet.classList.remove("is-open");
+    if (baseTitle) document.title = baseTitle;
+    if (location.pathname.startsWith("/darbai/")) history.replaceState(null, "", "/");
     document.documentElement.classList.remove("is-locked");
     setTimeout(() => { if (!isSheet()) sheet.innerHTML = ""; }, 600);
     const btn = openStop && openStop.el && openStop.el.querySelector(".plane--main, .plane--label");
@@ -513,6 +534,12 @@
     render, mount, unmount, map, goTo, size,
     settle() { if (on()) p = window.scrollY / pPx; },
     isOpen: isSheet,
+    // someone arrived at /darbai/<name>: open that work
+    openWork(slug) {
+      const s = projects().find((o) => o.slug === slug);
+      if (s) showProject(s.i, true, null, true);
+      return !!s;
+    },
     back: dropSheet,
     // main photos in order of appearance, for the loading screen
     photos: () => projects().map((s) => s.images[0] && Stacks.sized(s.images[0], 1100)).filter(Boolean)

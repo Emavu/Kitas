@@ -1070,6 +1070,7 @@ window.SITE_DEFAULTS = {
       "slug": "gertruda-ir-ramunas",
       "title": "Gertrūda ir Ramūnas",
       "hidden": true,
+      "searchable": true,
       "intro": "",
       "blocks": [
         {

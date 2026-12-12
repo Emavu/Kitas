@@ -1,6 +1,6 @@
 /* Admin panel — open at /admin.
-   Edits are saved as a draft in this browser only. Visitors keep seeing the
-   published content.js until you download a new one and upload it. */
+   Edits are saved as a draft in this browser only (Save draft). Publish writes them to
+   js/content.js on GitHub; the deploy then updates the live site within about a minute. */
 (function () {
   const panel = document.getElementById("admin");
   const flag = document.getElementById("draft-flag");
@@ -38,6 +38,13 @@
     ["colorMint", "Mint"]
   ];
   const WORLDS = ["black", "cobalt", "coral", "yellow", "mint"];
+
+  // Publish = write js/content.js to this GitHub repository. It needs a GitHub key
+  // (fine-grained token: this repository only, Contents: read and write), pasted once
+  // in the Publish tab. The key stays in that browser and is sent to GitHub only.
+  const REPO = "Emavu/Kitas", BRANCH = "main", FILE = "js/content.js";
+  const GH_KEY = "rv-github-key";
+  const ghKey = () => { try { return localStorage.getItem(GH_KEY) || ""; } catch (e) { return ""; } };
 
   // Login gate. Only a SHA-256 hash of "username:password" is stored here.
   // This keeps casual visitors out of the editor; the live site itself can only be
@@ -139,6 +146,11 @@
         <button class="adm__logout" data-act="logout" type="button">Atsijungti</button>
         <button class="adm__x" data-act="close" type="button" aria-label="Close">${ICONS.close}</button>
       </div>
+      <div class="adm__actions">
+        <button type="button" class="adm__btn adm__btn--ghost" data-act="save">Save draft</button>
+        <button type="button" class="adm__btn" data-act="publish">Publish</button>
+      </div>
+      <p class="adm__msg" id="adm-msg" role="status"${msg ? "" : " hidden"}>${esc(msg)}</p>
       <div class="adm__tabs">
         ${["design", "pages", "site", "publish"].map((t) => `<button type="button" data-tab="${t}" class="${t === tab ? "is-on" : ""}">${t}</button>`).join("")}
       </div>
@@ -258,7 +270,9 @@
           <button type="button" data-act="copy-url">Copy</button>
           <a href="/${esc(p.slug)}" data-link>Open</a></div>
         <label class="adm__check"><input type="checkbox" data-hidden ${p.hidden ? "checked" : ""}>
-          <span><b>Only via link</b> — hide from the menu and search engines</span></label>
+          <span><b>Only via link</b> — hide from the menu</span></label>
+        ${p.hidden ? `<label class="adm__check"><input type="checkbox" data-searchable ${p.searchable ? "checked" : ""}>
+          <span><b>Findable on Google and AI</b> — otherwise only people with the link see it</span></label>` : ""}
         ${field("Intro", `${base}.intro`, { area: true, rows: 3 })}
       </fieldset>
 
@@ -299,6 +313,11 @@
       ${field("Role line", "site.role")}
       ${field("Email", "site.email")}
     </fieldset>
+    <fieldset class="adm__group"><legend>Search engines and AI</legend>
+      <p class="adm__note">Google, ChatGPT and other AI answers use these. Leave empty to have them written from the site's own texts.</p>
+      ${field("Short description of you (150–160 characters)", "site.description", { area: true, rows: 3 })}
+      ${field("Photo of you (image link) — shown next to your name", "site.photo")}
+    </fieldset>
     <fieldset class="adm__group"><legend>Links at the bottom</legend>
       ${(D().site.links || []).map((l, i) => `<div class="adm__sub">
         <div class="adm__row">${field("Label", `site.links.${i}.label`)}${field("URL", `site.links.${i}.url`)}</div>
@@ -312,15 +331,87 @@
 
   function publishTab() {
     return `<fieldset class="adm__group"><legend>Publish</legend>
-      <p class="adm__note">Your edits live in this browser as a draft. Visitors see them only after you
-      download <code>content.js</code> and replace <code>/js/content.js</code> on the server.</p>
-      <button type="button" class="adm__btn" data-act="download">Download content.js</button>
-      <button type="button" class="adm__btn adm__btn--ghost" data-act="copy-json">Copy as JSON</button>
-      <label class="adm__btn adm__btn--ghost adm__file">Import JSON / content.js<input type="file" accept=".json,.js" data-import></label>
+      <p class="adm__note"><b>Save draft</b> keeps your edits in this browser only (they are also kept as you type).
+      <b>Publish</b> puts them on the site for everyone, about a minute later.</p>
+      ${ghKey() ? `<p class="adm__note">Publishing is set up in this browser.</p>
+        <button type="button" class="adm__btn adm__btn--ghost" data-act="gh-forget">Remove the GitHub key from this browser</button>`
+      : `<p class="adm__note">To publish from this browser, add a GitHub key once:</p>
+        <ol class="adm__steps">
+          <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token</a>.</li>
+          <li>Repository access: <b>Only select repositories</b> → <code>${esc(REPO.split("/")[1])}</code>.</li>
+          <li>Permissions → Repository → <b>Contents: Read and write</b>. Generate, copy it.</li>
+        </ol>
+        <label class="adm__field"><span>GitHub key</span><input type="password" id="adm-gh" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+        <button type="button" class="adm__btn adm__btn--ghost" data-act="gh-save">Keep key in this browser</button>`}
       ${Store.oldDraft() ? `<button type="button" class="adm__btn adm__btn--ghost" data-act="restore">Bring back my earlier draft</button>
         <p class="adm__note">Newer content was published, so the draft you had in this browser was set aside. Nothing is lost.</p>` : ""}
+    </fieldset>
+    <details class="adm__group adm__more"><summary>Backup</summary>
+      <button type="button" class="adm__btn adm__btn--ghost" data-act="download">Download content.js</button>
+      <label class="adm__btn adm__btn--ghost adm__file">Import JSON / content.js<input type="file" accept=".json,.js" data-import></label>
       <button type="button" class="adm__btn adm__btn--danger" data-act="discard">Discard draft</button>
-    </fieldset>`;
+    </details>`;
+  }
+
+  // ---------- save / publish ----------
+  let msg = "", force = 0;
+  function say(text, bad) {
+    msg = text;
+    const el = panel.querySelector("#adm-msg");
+    if (!el) return;
+    el.textContent = text;
+    el.hidden = !text;
+    el.classList.toggle("is-bad", !!bad);
+  }
+  const toB64 = (s) => {
+    const bytes = new TextEncoder().encode(s);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  };
+  const fromB64 = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+  const readJS = (txt) => JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
+
+  async function publish(btn) {
+    const key = ghKey();
+    if (!key) {
+      tab = "publish";
+      render();
+      return say("Add a GitHub key below first. It is needed once in each browser.", true);
+    }
+    const api = `https://api.github.com/repos/${REPO}/contents/${FILE}`;
+    const head = { Authorization: `Bearer ${key}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+    btn.disabled = true;
+    say("Publishing…");
+    try {
+      const r = await fetch(`${api}?ref=${BRANCH}&t=${Date.now()}`, { headers: head, cache: "no-store" });
+      if (r.status === 401) throw new Error("GitHub did not accept the key (wrong or expired). Remove it in the Publish tab and add a new one.");
+      if (!r.ok) throw new Error(`GitHub answered ${r.status}. Try again in a minute.`);
+      const now = await r.json();
+      let live = null;
+      try { live = readJS(fromB64(now.content)); } catch (e) {}
+      // someone published other content after this editor was opened: ask before replacing it
+      if (live && !Store.isPublished(live) && !Store.isEditing(live) && Date.now() > force) {
+        force = Date.now() + 15000;
+        return say("The site has newer content than this editor started from. Press Publish again within 15 s to replace it with yours.", true);
+      }
+      const put = await fetch(api, {
+        method: "PUT", headers: head,
+        body: JSON.stringify({ message: "Content published from the editor", content: toB64(Store.exportJS()), sha: now.sha, branch: BRANCH })
+      });
+      if (put.status === 403 || put.status === 404) throw new Error("This GitHub key may not change the site. It needs access to the repository with Contents: Read and write.");
+      if (put.status === 409) throw new Error("The site changed at this very moment. Press Publish again.");
+      if (!put.ok) throw new Error(`GitHub answered ${put.status}. Nothing was published.`);
+      force = 0;
+      Store.saveNow();
+      say("Published. The site shows it in about a minute.");
+      const s = panel.querySelector("#adm-status");
+      if (s) s.textContent = "Published";
+    } catch (err) {
+      say(err instanceof TypeError ? "Could not reach GitHub. Check the internet connection." : err.message, true);
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   // ---------- events ----------
@@ -398,6 +489,11 @@
     }
     if (t.dataset.hidden !== undefined) {
       pages()[pageIdx].hidden = t.checked;
+      if (!t.checked) delete pages()[pageIdx].searchable;
+      Store.change("content");
+    }
+    if (t.dataset.searchable !== undefined) {
+      pages()[pageIdx].searchable = t.checked;
       Store.change("content");
     }
     if (t.dataset.slug) t.value = getPath(t.dataset.bind);
@@ -480,6 +576,20 @@
     if (act === "copy-url") return copy(panel.querySelector("#adm-url").textContent, b);
     if (act === "copy-json") return copy(JSON.stringify(D(), null, 2), b);
     if (act === "download") return download();
+    if (act === "save") return say(Store.saveNow() ? "Draft saved in this browser. Visitors don't see it until you publish." : "This browser would not save the draft (private mode or full storage).", !Store.hasDraft());
+    if (act === "publish") return publish(b);
+    if (act === "gh-save") {
+      const v = (panel.querySelector("#adm-gh").value || "").trim();
+      if (!/^(github_pat_|ghp_)\w{20,}$/.test(v)) return say("That doesn't look like a GitHub key (it starts with github_pat_).", true);
+      try { localStorage.setItem(GH_KEY, v); } catch (err) {}
+      render();
+      return say("Key kept in this browser. Publish is ready.");
+    }
+    if (act === "gh-forget") {
+      if (!armed(b)) return;
+      try { localStorage.removeItem(GH_KEY); } catch (err) {}
+      return render();
+    }
     if (act === "restore") { Store.restoreOld(); pageIdx = 0; return render(); }
     if (act === "discard") {
       if (armed(b)) { Store.discardDraft(); render(); }

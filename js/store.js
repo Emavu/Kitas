@@ -9,6 +9,13 @@
     colorBlack: "#07070b", colorCobalt: "#1a3cf0", colorCoral: "#ff6450", colorYellow: "#ffd21f", colorMint: "#8ff0cb"
   };
   const clone = (o) => JSON.parse(JSON.stringify(o));
+  // the same content written in any key order gives the same text
+  const canon = (o) => JSON.stringify(o, (k, v) => (v && typeof v === "object" && !Array.isArray(v)
+    ? Object.keys(v).sort().reduce((r, key) => ((r[key] = v[key]), r), {}) : v));
+  const same = (a, b) => {
+    const norm = (d) => Object.assign({}, d, { design: Object.assign({}, DEFAULTS, d && d.design) });
+    try { return canon(norm(migrate(clone(a)))) === canon(norm(migrate(clone(b)))); } catch (e) { return false; }
+  };
   const listeners = new Set();
 
   // Content saved before the galaxy redesign: keep every text and photo, change only the look
@@ -32,7 +39,8 @@
   try {
     const raw = localStorage.getItem(KEY);
     if (raw && localStorage.getItem(BASE) !== stamp) {
-      localStorage.setItem(OLD, raw);
+      // the draft itself was published: nothing to keep. Otherwise set it aside.
+      if (!same(JSON.parse(raw), window.SITE_DEFAULTS)) localStorage.setItem(OLD, raw);
       localStorage.removeItem(KEY);
     }
   } catch (e) {}
@@ -79,6 +87,20 @@
       data.design = Object.assign({}, published.design, data.design || {});
       this.change("all");
     },
+
+    saveNow() {
+      clearTimeout(saveTimer);
+      try {
+        localStorage.setItem(KEY, JSON.stringify(data));
+        localStorage.setItem(BASE, stamp);
+      } catch (e) { return false; }
+      listeners.forEach((fn) => fn("saved"));
+      return true;
+    },
+
+    // is this (e.g. the content.js now on GitHub) what the site started with, or what is being edited?
+    isPublished: (d) => same(d, window.SITE_DEFAULTS),
+    isEditing: (d) => same(d, data),
 
     // the draft that was set aside when newer content was published
     oldDraft() {

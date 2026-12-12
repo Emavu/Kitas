@@ -24,11 +24,14 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # Pages for Google and AI assistants, made from the content just published (tools/build-seo.mjs)
+      - name: Search pages
+        run: INDEXNOW_OUT="$RUNNER_TEMP/indexnow.json" node tools/build-seo.mjs
       # Every push gets its own version number, so browsers never mix old and new files
       - name: Stamp version
         run: |
           V="${GITHUB_SHA::8}"
-          sed -i "s/?v=dev/?v=$V/g" index.html 404.html
+          find . -name "*.html" -not -path "./.git/*" -exec sed -i "s/?v=dev/?v=$V/g" {} +
           echo "$V" > version.txt
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
@@ -36,3 +39,9 @@ jobs:
           path: .
       - id: deployment
         uses: actions/deploy-pages@v4
+      # Tell Bing (and through it ChatGPT search and Copilot), Yandex and others to read the site again
+      - name: IndexNow
+        continue-on-error: true
+        run: |
+          [ -f "$RUNNER_TEMP/indexnow.json" ] || exit 0
+          curl -sS -m 30 -X POST "https://api.indexnow.org/indexnow" -H "Content-Type: application/json; charset=utf-8" --data @"$RUNNER_TEMP/indexnow.json" -o /dev/null -w "IndexNow: HTTP %{http_code}\n"

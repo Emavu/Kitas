@@ -11,8 +11,11 @@
   const paras = (txt) => String(txt || "").replace(/\t/g, " ").split(/\n\s*\n/).filter((p) => p.trim())
     .map((p, i) => `<p${i === 0 && p.length < 180 ? ' class="lead"' : ""}>${linkify(esc(p.trim())).replace(/\n/g, "<br>")}</p>`).join("");
 
+  const pathNow = () => decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g, "").toLowerCase();
+  // /darbai/<name> is one work of the home journey, opened
+  const workFromPath = () => (pathNow().match(/^darbai\/([^/]+)$/) || [])[1] || null;
   function slugFromPath() {
-    return decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g, "").toLowerCase();
+    return workFromPath() ? "" : pathNow();
   }
 
   const bgImg = document.getElementById("bgimg");
@@ -153,7 +156,7 @@
     const page = pages.find((p) => (p.slug || "") === slug);
     renderNav(page ? page.slug : null);
     applyDesign();
-    robots.content = page && !page.hidden ? "index,follow" : "noindex,nofollow";
+    robots.content = page && (!page.hidden || page.searchable) ? "index,follow" : "noindex,nofollow";
 
     if (!page) {
       document.title = `404 — ${site.name}`;
@@ -173,6 +176,8 @@
       app.innerHTML = Journey.render(page);
       renderNav(page.slug);
       Journey.mount();
+      const work = workFromPath();
+      if (work && !Journey.openWork(work)) history.replaceState(null, "", "/");
       return;
     }
     const free = page.layout === "free";

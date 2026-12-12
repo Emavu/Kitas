@@ -173,3 +173,13 @@ html.has-admin .nav { right: 400px; }
 }
 
 .admin button.is-armed { background: var(--accent-2); border-color: var(--accent-2); color: #07070b; }
+
+/* Save draft / Publish, always at hand */
+.adm__actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--u); padding: calc(var(--u) * 1.5) calc(var(--u) * 2) 0; }
+.adm__actions .adm__btn { margin: 0; }
+.adm__actions .adm__btn:disabled { opacity: 0.5; cursor: wait; }
+.adm__msg { margin: var(--u) calc(var(--u) * 2) 0; padding: var(--u); border-left: 3px solid var(--accent); color: var(--ink); font-size: 13px; }
+.adm__msg.is-bad { border-color: var(--accent-2); color: var(--accent-2); }
+.adm__steps { margin: 0 0 calc(var(--u) * 1.5); padding-left: 1.2em; color: var(--ink-dim); }
+.adm__steps a { color: var(--accent); }
+.adm__more summary { cursor: pointer; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; font-size: 12px; margin-bottom: var(--u); color: var(--ink-dim); }
