@@ -23,17 +23,17 @@ window.SITE_DEFAULTS = {
     "serpentSize": 1,
     "serpentCoil": 0.65,
     "serpentSpeed": 0.45,
-    "planets": 0.65,
-    "stars": 1,
+    "planets": 0.5,
+    "stars": 0.9,
     "textScale": 1,
     "gridColumns": 5,
-    "stackRotation": 9,
+    "stackRotation": 8.5,
     "stackSpread": 8,
     "colorBlack": "#07070b",
-    "colorCobalt": "#1a3cf0",
-    "colorCoral": "#ff6450",
-    "colorYellow": "#ffd21f",
-    "colorMint": "#8ff0cb"
+    "colorCobalt": "#cb9b15",
+    "colorCoral": "#b51798",
+    "colorYellow": "#21e451",
+    "colorMint": "#6a41c8"
   },
   "pages": [
     {
@@ -106,7 +106,8 @@ window.SITE_DEFAULTS = {
             "y": 26.53,
             "w": 61.14,
             "z": 3
-          }
+          },
+          "world": "mint"
         },
         {
           "type": "video",
