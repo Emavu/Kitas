@@ -5,6 +5,7 @@
   const el = document.getElementById("intro");
   const path = document.getElementById("logo-path");
   const status = document.getElementById("intro-status");
+  if (status) status.textContent = Store.data.site.intro; // written in /admin → site; empty shows nothing
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const atMost = (p, ms) => Promise.race([p, wait(ms)]);
@@ -42,7 +43,6 @@
     await track(atMost(Galaxy.bench(), 9500));
     const slow = Galaxy.tier >= 2;
     if (slow) {
-      status.textContent = "Dar akimirka, ruošiame kelionę be trikdžių";
       if (!still) drawTime += 2600; // time for everything to settle: the logo simply draws slower
     }
     const photos = Journey.photos().slice(0, slow ? 16 : 4).map((u) => track(ready(u)));

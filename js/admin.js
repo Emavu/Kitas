@@ -22,6 +22,19 @@
       ["planets", "Planets", 0, 1.5, 0.05],
       ["stars", "Stars", 0, 1.2, 0.05]
     ]],
+    ["Particle vortex", [
+      ["vortexParticles", "Particles", 300, 4000, 100],
+      ["vortexSpin", "Spin", 0, 1, 0.01],
+      ["vortexInflow", "Pull to the centre", 0, 2, 0.05],
+      ["vortexArms", "Arms", 1, 8, 1],
+      ["vortexTwist", "Twist", 0, 4, 0.05],
+      ["vortexSize", "Particle size", 0.3, 3, 0.05],
+      ["vortexTrail", "Trails", 0, 0.9, 0.01],
+      ["vortexGlow", "Centre glow", 0, 1.5, 0.01],
+      ["vortexRadius", "Size", 0.3, 1.5, 0.01],
+      ["vortexX", "Centre across", 0, 1, 0.01],
+      ["vortexY", "Centre down", 0, 1, 0.01]
+    ]],
     ["Type & stacks", [
       ["textScale", "Text scale", 0.8, 1.3, 0.01],
       ["gridColumns", "Grid columns", 2, 6, 1],
@@ -159,7 +172,15 @@
 
   function designTab() {
     const d = D().design;
-    return SLIDERS.map(([group, rows]) => `
+    const bgRow = `<fieldset class="adm__group"><legend>Background</legend>
+        <label class="adm__field"><span>Animation</span><select data-design-pick="background">
+          <option value="galaxy" ${d.background !== "vortex" ? "selected" : ""}>Galaxy</option>
+          <option value="vortex" ${d.background === "vortex" ? "selected" : ""}>Particle vortex</option>
+        </select></label>
+        <label class="adm__check"><input type="checkbox" data-design-flag="serpent" ${d.serpent !== false ? "checked" : ""}> Serpent</label>
+      </fieldset>`;
+    const only = d.background === "vortex" ? "Galaxy" : "Particle vortex";
+    return bgRow + SLIDERS.filter(([group]) => group !== only).map(([group, rows]) => `
       <fieldset class="adm__group"><legend>${group}</legend>
         ${rows.map(([key, label, min, max, step]) => `
           <label class="adm__slider">
@@ -311,6 +332,7 @@
     return `<fieldset class="adm__group"><legend>Site</legend>
       ${field("Name", "site.name")}
       ${field("Role line", "site.role")}
+      ${field("Intro", "site.intro")}
       ${field("Email", "site.email")}
     </fieldset>
     <fieldset class="adm__group"><legend>Search engines and AI</legend>
@@ -470,6 +492,15 @@
 
   panel.addEventListener("change", (e) => {
     const t = e.target;
+    if (t.dataset.designPick) {
+      D().design[t.dataset.designPick] = t.value;
+      Store.change("design");
+      return render();
+    }
+    if (t.dataset.designFlag) {
+      D().design[t.dataset.designFlag] = t.checked;
+      return Store.change("design");
+    }
     if (t.dataset.layout !== undefined) {
       const p = pages()[pageIdx];
       p.layout = t.value;

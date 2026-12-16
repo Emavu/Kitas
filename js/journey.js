@@ -195,6 +195,7 @@
   function size() {
     if (!on()) return;
     Galaxy.resize();
+    if (window.Vortex) Vortex.resize();
     ({ W, H } = Galaxy.size);
     pPx = Math.round(H * 0.95 * (Store.data.design.pace ?? 1));
     track.style.height = reduced ? "0" : pPx * (stops.length - 1) + H + "px";

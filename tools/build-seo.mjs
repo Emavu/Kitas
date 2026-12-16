@@ -155,7 +155,8 @@ function page({ file, title, desc, url, image, imageAlt, type = "website", graph
   let html = TEMPLATE
     .replace(/<title>[\s\S]*?<\/title>\s*<meta name="description"[^>]*>\s*<meta name="robots"[^>]*>/, head)
     .replace('<header class="nav" id="nav"></header>', `<header class="nav" id="nav">${nav}</header>`)
-    .replace('<main id="app"></main>', `<main id="app">${main}</main>`);
+    .replace('<main id="app"></main>', `<main id="app">${main}</main>`)
+    .replace(/(id="intro-status">)[^<]*/, (m, tag) => tag + esc(site.intro ?? "Žaltys bunda"));
   if (!html.includes(`content="${robots}" id="meta-robots"`)) throw new Error("index.html no longer has the <title>, description and robots lines in a row");
   write(file, html);
 }

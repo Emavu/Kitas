@@ -38,6 +38,7 @@
     s.setProperty("--stack-spread", `${d.stackSpread}px`);
     s.setProperty("--grid-cols", Math.round(d.gridColumns));
     Galaxy.configure(d);
+    Vortex.configure(d);
     if (page && page.layout === "journey") Journey.size();
     else ambient(bg.world || "black");
   }

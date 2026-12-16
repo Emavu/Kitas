@@ -77,7 +77,8 @@
   const FRAG = `#version 300 es
     precision highp float;
     uniform vec3 uPal[6], uBg; uniform vec2 uFog; in float vDepth; out vec4 o;
-    vec3 fog(vec3 c){ return mix(c, uBg, smoothstep(uFog.x, uFog.y, vDepth)); }`;
+    float fogK(){ return smoothstep(uFog.x, uFog.y, vDepth); }
+    vec3 fog(vec3 c){ return mix(c, uBg, fogK()); }`;
 
   const SERPENT_V = COMMON + `
     in vec2 a; uniform float uHead, uLen, uT, uCoil, uSize; uniform vec2 uAmp; out vec2 vS; out vec3 vN;
@@ -100,7 +101,7 @@
       gl_Position = proj(c + dir*r);
     }`;
   const SERPENT_F = FRAG + `
-    in vec2 vS; in vec3 vN;
+    in vec2 vS; in vec3 vN; uniform float uClear;
     vec3 band(float k){ k = mod(k, 4.); return k < .5 ? uPal[3] : k < 1.5 ? uPal[2] : k < 2.5 ? uPal[4] : uPal[1]; }
     void main(){
       float s = vS.x, x = vS.y - 1.5707963, ad = abs(atan(sin(x), cos(x))) / 3.1415927;
@@ -123,7 +124,8 @@
         if (length(vec2((s-.9)/.17, (ad-.36)/.11)) < 1.) c = uPal[0];
       }
       if (dot(normalize(vN), normalize(vec3(.35, 1., -.35))) < -.2) c = ad > .82 && c.b > .9 ? uPal[4] : c * .76;
-      o = vec4(fog(c), 1.);
+      float fk = fogK();
+      o = uClear > .5 ? vec4(c*(1.-fk), 1.-fk) : vec4(fog(c), 1.); // over the vortex: fade out, not into a colour
     }`;
 
   const ITEM_V = COMMON + `
@@ -186,7 +188,7 @@
 
   function init() {
     try {
-      gl = canvas.getContext("webgl2", { alpha: false, antialias: !weak, powerPreference: "high-performance" });
+      gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: !weak, powerPreference: "high-performance" });
       if (!gl) return;
       P.serpent = program(SERPENT_V, SERPENT_F, ["a"]);
       P.item = program(ITEM_V, ITEM_F, ["a", "i1", "i2"]);
@@ -313,14 +315,23 @@
     const since = Math.max(0, Math.min(1, (view.cz - w.z) / 7)), enter = since * since * (3 - 2 * since);
     const fogv = [4 + 24 * enter, 9 + 56 * enter];
     const T = TIERS[tier];
-    gl.clearColor(bg[0], bg[1], bg[2], 1);
+    // particle vortex chosen: this canvas turns see-through and only the serpent stays
+    const clear = cfg.background === "vortex";
+    gl.colorMask(true, true, true, true);
+    if (clear) gl.clearColor(0, 0, 0, 0); else gl.clearColor(bg[0], bg[1], bg[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    let u = use(P.serpent, bg, fogv);
-    gl.uniform1f(u.uHead, headZ()); gl.uniform1f(u.uLen, LEN); gl.uniform1f(u.uT, serpentTime());
-    gl.uniform1f(u.uCoil, 0.42 * (cfg.serpentCoil ?? 1)); gl.uniform1f(u.uSize, cfg.serpentSize ?? 1); gl.uniform2fv(u.uAmp, amp());
-    gl.bindVertexArray(B.tube.vao);
-    gl.drawElements(gl.TRIANGLES, B.tube.n, gl.UNSIGNED_SHORT, 0);
+    let u;
+    if (cfg.serpent !== false) {
+      u = use(P.serpent, bg, clear ? [fogv[0] + 6, fogv[1] + 10] : fogv);
+      gl.uniform1f(u.uHead, headZ()); gl.uniform1f(u.uLen, LEN); gl.uniform1f(u.uT, serpentTime());
+      gl.uniform1f(u.uCoil, 0.42 * (cfg.serpentCoil ?? 1)); gl.uniform1f(u.uSize, cfg.serpentSize ?? 1); gl.uniform2fv(u.uAmp, amp());
+      gl.uniform1f(u.uClear, clear ? 1 : 0);
+      gl.bindVertexArray(B.tube.vao);
+      gl.drawElements(gl.TRIANGLES, B.tube.n, gl.UNSIGNED_SHORT, 0);
+    }
+    if (clear) return gl.bindVertexArray(null);
+    gl.colorMask(true, true, true, false); // planets' soft edges must not make the canvas see-through
 
     if (items.n) {
       u = use(P.item, bg, fogv);

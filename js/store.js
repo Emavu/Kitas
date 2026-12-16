@@ -5,15 +5,20 @@
   const DEFAULTS = {
     look: "galaxy", pace: 1, cardSize: 1, parallax: 1,
     serpentSize: 1, serpentCoil: 1, serpentSpeed: 1, planets: 1, stars: 1,
+    background: "galaxy", serpent: true,
+    vortexParticles: 1800, vortexSpin: 0.21, vortexInflow: 0.75, vortexArms: 3, vortexTwist: 1.4,
+    vortexSize: 1.1, vortexTrail: 0.19, vortexGlow: 0.93, vortexX: 0.44, vortexY: 0.32, vortexRadius: 0.74,
     textScale: 1, gridColumns: 4, stackRotation: 3, stackSpread: 0,
     colorBlack: "#07070b", colorCobalt: "#1a3cf0", colorCoral: "#ff6450", colorYellow: "#ffd21f", colorMint: "#8ff0cb"
   };
+  const INTRO = "Žaltys bunda"; // loading screen text until another is written in /admin → site
+  const withIntro = (d) => { d.site = Object.assign({ intro: INTRO }, d.site); return d; };
   const clone = (o) => JSON.parse(JSON.stringify(o));
   // the same content written in any key order gives the same text
   const canon = (o) => JSON.stringify(o, (k, v) => (v && typeof v === "object" && !Array.isArray(v)
     ? Object.keys(v).sort().reduce((r, key) => ((r[key] = v[key]), r), {}) : v));
   const same = (a, b) => {
-    const norm = (d) => Object.assign({}, d, { design: Object.assign({}, DEFAULTS, d && d.design) });
+    const norm = (d) => Object.assign({}, withIntro(d), { design: Object.assign({}, DEFAULTS, d && d.design) });
     try { return canon(norm(migrate(clone(a)))) === canon(norm(migrate(clone(b)))); } catch (e) { return false; }
   };
   const listeners = new Set();
@@ -51,6 +56,7 @@
 
   const published = migrate(clone(window.SITE_DEFAULTS));
   published.design = Object.assign({}, DEFAULTS, published.design);
+  withIntro(published);
 
   function readDraft() {
     try {
@@ -63,7 +69,7 @@
 
   // Draft wins, but fill in any design keys added since the draft was saved.
   const draft = readDraft();
-  let data = draft ? draft : clone(published);
+  let data = withIntro(draft ? draft : clone(published));
   data.design = Object.assign({}, published.design, data.design || {});
 
   let saveTimer = null;
@@ -87,7 +93,7 @@
     },
 
     replace(next) {
-      data = migrate(next);
+      data = withIntro(migrate(next));
       data.design = Object.assign({}, published.design, data.design || {});
       this.change("all");
     },
