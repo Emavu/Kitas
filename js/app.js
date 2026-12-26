@@ -121,6 +121,10 @@
       const html = Stacks.render(b.groups || []);
       return `<section class="block block--stacks reveal"${sid}>${head}${html}</section>`;
     }
+    if (b.type === "audio" || b.type === "donate") {
+      const html = b.type === "audio" ? Tale.renderAudio(b) : Tale.renderDonate(b);
+      return html && `<section class="block block--${b.type} reveal" data-block="${ctx.i}"${sid}>${head}${html}</section>`;
+    }
     return "";
   }
 
@@ -177,6 +181,7 @@
       app.innerHTML = Journey.render(page);
       renderNav(page.slug);
       Journey.mount();
+      Tale.bind(app, page);
       const work = workFromPath();
       if (work && !Journey.openWork(work)) history.replaceState(null, "", "/");
       return;
@@ -185,7 +190,7 @@
     const ctx = { i: 0, free };
     const sections = (page.blocks || [])
       .map((b, i) => {
-        const empty = b.type === "stacks" && !(b.groups || []).some((g) => (g.images || []).length);
+        const empty = (b.type === "stacks" && !(b.groups || []).some((g) => (g.images || []).length)) || (b.type === "audio" && !Tale.renderAudio(b));
         return b.heading && b.type !== "panel" && !empty ? { id: `s-${i}`, label: b.heading } : null;
       })
       .filter(Boolean)
@@ -244,6 +249,7 @@
   let io, sio;
   function afterRender() {
     Stacks.bind(app);
+    Tale.bind(app, currentPage());
     sio && sio.disconnect();
     sio = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
@@ -316,7 +322,7 @@
   // arrives, or comes back to a tab left open, a newer number reloads the page once.
   const VERSION = new URL(document.querySelector('script[src*="/js/app.js"]').src).searchParams.get("v") || "dev";
   async function renew() {
-    if (VERSION === "dev" || document.hidden || document.documentElement.classList.contains("has-admin") || Journey.isOpen() || Stacks.isOpen()) return;
+    if (VERSION === "dev" || document.hidden || document.documentElement.classList.contains("has-admin") || Journey.isOpen() || Stacks.isOpen() || Tale.playing()) return;
     try {
       const r = await fetch(`/version.txt?t=${Date.now()}`, { cache: "no-store" });
       const newest = r.ok ? (await r.text()).trim() : "";

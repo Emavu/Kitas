@@ -210,6 +210,20 @@
       ${(auto ? ["auto"] : []).concat(WORLDS).map((w) => `<option value="${w}" ${w === value ? "selected" : ""}>${w}</option>`).join("")}</select></label>`;
   }
 
+  // a work of the journey can show the audio and donation box kept on another page
+  function taleSelect(gp, g) {
+    const value = g.page || "";
+    const from = D().pages.filter((o) => o.slug && (o.blocks || []).some((b) => b.type === "audio" || b.type === "donate"));
+    if (!from.length && !value) return "";
+    return `<label class="adm__field"><span>Audio and donation box from page</span><select data-bind="${gp}.page" data-tale>
+      <option value="">none</option>${from.map((o) => `<option value="${esc(o.slug)}" ${o.slug === value ? "selected" : ""}>${esc(o.title)}</option>`).join("")}</select></label>
+      ${value ? `<div class="adm__row">${spot("Audio", `${gp}.audioAt`, g.audioAt)}${spot("Donation box", `${gp}.donateAt`, g.donateAt)}</div>` : ""}`;
+  }
+  function spot(label, path, value) {
+    return `<label class="adm__field"><span>${label}</span><select data-bind="${path}">
+      ${[["top", "At the top"], ["end", "At the end"], ["off", "Hidden"]].map(([v, t]) => `<option value="${v}" ${v === (value || "top") ? "selected" : ""}>${t}</option>`).join("")}</select></label>`;
+  }
+
   function range(label, path, value, min, max, step) {
     return `<label class="adm__slider"><span>${label}</span><output>${value}</output>
       <input type="range" min="${min}" max="${max}" step="${step}" value="${value}" data-bind="${path}" data-num="1"></label>`;
@@ -235,7 +249,7 @@
           ${range("Blur (px)", `${bp}.blur`, b.blur ?? 16, 0, 60, 1)}
         </div>`;
       }
-      let body = field(p.layout === "journey" ? "Heading — starts a new chapter of the journey" : "Heading", `${bp}.heading`);
+      let body = b.type === "donate" ? "" : field(p.layout === "journey" ? "Heading — starts a new chapter of the journey" : "Heading", `${bp}.heading`);
       if (p.layout === "journey" && b.heading) body += worldSelect("Chapter colour", `${bp}.world`, b.world || "auto", true);
       if (b.type === "timeline") {
         const line = (e) => [e.year, e.title].concat(e.detail ? e.detail.split("\n") : []).join(" | ");
@@ -248,12 +262,23 @@
       }
       if (b.type === "text") body += field("Text (blank line = new paragraph)", `${bp}.body`, { area: true, rows: 6 });
       if (b.type === "video") body += field("YouTube / Vimeo link", `${bp}.url`) + (p.layout === "journey" ? field("Title", `${bp}.title`) + field("Text under the video (optional). Short lines become a moving poem, “role - name” lines become credits, a blank line starts a new part", `${bp}.text`, { area: true, rows: 10 }) : "");
+      if (b.type === "audio") {
+        body += field("Cover image URL (optional)", `${bp}.cover`) + field("Line under the title (optional)", `${bp}.by`)
+          + `<label class="adm__field"><span>Recordings, one per line: <b>Title | MP3 link</b> (${(b.tracks || []).length}). Visitors see this block once there is at least one.</span>
+          <textarea rows="6" class="adm__mono" data-tracks="${bp}">${esc((b.tracks || []).map((t) => `${t.title} | ${t.url}`).join("\n"))}</textarea></label>`;
+      }
+      if (b.type === "donate") {
+        body += field("Question", `${bp}.title`) + field("Button", `${bp}.button`)
+          + field("Payment link. <b>{suma}</b> in it becomes the amount. Visitors see this block once the link is here.", `${bp}.url`);
+      }
+      if (["audio", "donate"].includes(b.type) && p.layout === "journey") body += `<p class="adm__warn">Only shows in Flow and Free layouts.</p>`;
       if (b.type === "stacks") {
         body += (b.groups || []).map((g, gi) => {
           const gp = `${bp}.groups.${gi}`;
           return `<div class="adm__sub">
             <div class="adm__row">${field("Group title", `${gp}.title`)}${field("Year / place", `${gp}.year`)}</div>
             ${field("Description — shown above the photos when the stack is opened (optional)", `${gp}.text`, { area: true, rows: 5 })}
+            ${p.layout === "journey" ? taleSelect(gp, g) : ""}
             ${field(`Images — one URL per line (${(g.images || []).length})`, `${gp}.images`, { area: true, rows: 4, lines: true })}
             <div class="adm__mini">
               <button type="button" data-act="ph" data-path="${gp}">+ 4 placeholders</button>
@@ -322,6 +347,8 @@
           <button type="button" data-act="b-add" data-type="text">+ Text</button>
           <button type="button" data-act="b-add" data-type="timeline">+ Timeline (CV)</button>
           <button type="button" data-act="b-add" data-type="video">+ Video</button>
+          ${p.layout === "journey" ? "" : `<button type="button" data-act="b-add" data-type="audio">+ Audio</button>
+          <button type="button" data-act="b-add" data-type="donate">+ Donation box</button>`}
           <button type="button" data-act="b-add" data-type="panel">+ Glass panel</button>
         </div>
       </fieldset>
@@ -454,6 +481,13 @@
       getPath(t.dataset.timeline).entries = entries;
       return Store.change("content");
     }
+    if (t.dataset.tracks) {
+      getPath(t.dataset.tracks).tracks = t.value.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
+        const at = l.lastIndexOf("|"); // a line with only a link is fine too
+        return at < 0 ? { title: "", url: l } : { title: l.slice(0, at).trim(), url: l.slice(at + 1).trim() };
+      });
+      return Store.change("content");
+    }
     if (t.dataset.bind) {
       let v = t.value;
       if (t.dataset.num) {
@@ -517,12 +551,15 @@
       pages()[pageIdx].searchable = t.checked;
       Store.change("content");
     }
+    if (t.dataset.tale !== undefined) return render(); // the two place choices appear or go
     if (t.dataset.slug) t.value = getPath(t.dataset.bind);
     if (t.dataset.hidden !== undefined) render();
     if (t.dataset.import !== undefined && t.files[0]) importFile(t.files[0]);
   });
 
   const pages = () => D().pages;
+  // blocks still without a recording or payment link are only drawn while the editor is open
+  const showUnfinished = () => { if ((current()?.blocks || []).some((b) => b.type === "audio" || b.type === "donate")) App.render(); };
   const current = () => pages().find((p) => p.slug === App.slug());
 
   function blocksOf() { return pages()[pageIdx].blocks; }
@@ -563,6 +600,8 @@
         if (type === "text") block.body = "";
         if (type === "timeline") block.entries = [{ year: String(new Date().getFullYear()), title: "Pavadinimas", detail: "Vieta" }];
         if (type === "video") block.url = "";
+        if (type === "audio") Object.assign(block, { cover: "", by: "", tracks: [] });
+        if (type === "donate") Object.assign(block, { title: "Patiko pasaka?", button: "Aukoti", url: "" });
         if (type === "panel") Object.assign(block, { color: "#000000", opacity: 0.4, blur: 16, box: { x: 30, y: 20, w: 40, h: 14, z: 1 } });
         else if (pages()[pageIdx].layout === "free") {
           const ys = blocksOf().map((o) => (o.box ? o.box.y + 30 : 0));
@@ -682,6 +721,7 @@
     if (idx >= 0) pageIdx = idx;
     panel.hidden = false;
     document.documentElement.classList.add("has-admin");
+    showUnfinished();
     window.dispatchEvent(new Event("resize")); // the galaxy makes room for the panel
     if (!authed()) return renderLogin();
     Free.setEditing(true);
@@ -691,6 +731,7 @@
   function close() {
     panel.hidden = true;
     document.documentElement.classList.remove("has-admin");
+    showUnfinished();
     window.dispatchEvent(new Event("resize"));
     Free.setEditing(false);
     flag.hidden = !Store.hasDraft();

@@ -198,6 +198,8 @@ html.has-admin .journey__stage, html.has-admin #galaxy, html.has-admin #vortex {
 .sheet__head h2 { margin: 0; font: 800 min(calc(var(--t1) * 6), 9vw)/0.95 var(--display); font-stretch: 110%; letter-spacing: -0.02em; text-wrap: balance; }
 .sheet__head h2::first-letter, .sheet__next::first-letter { text-transform: uppercase; }
 .sheet__head p { margin: calc(var(--u) * 2) 0 0; font-size: calc(var(--t1) * 1.25); }
+.sheet__tale { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: calc(var(--u) * 3); align-items: start; background: none; }
+.sheet__tale .give { background: var(--black); } /* chapter colours can match the box */
 .sheet__text { grid-column: 1 / 6; font-size: calc(var(--t1) * 1.125); line-height: 1.55; max-width: 62ch; }
 .sheet__text p { margin: 0 0 calc(var(--u) * 2); }
 .sheet__text p.lead { font-weight: 800; }
@@ -293,6 +295,7 @@ html.has-admin .journey__stage, html.has-admin #galaxy, html.has-admin #vortex {
 @media (max-width: 900px) {
   html.has-admin .journey__stage, html.has-admin #galaxy, html.has-admin #vortex { width: 100%; }
   .sheet__text, .sheet__photos { grid-column: 1 / -1; }
+  .sheet__tale { grid-template-columns: minmax(0, 1fr); }
   .colophon__text, .credits { grid-column: 1 / -1; }
   .no-text .sheet__photos { columns: 2; }
   .sheet__head { grid-column: 1 / 11; }

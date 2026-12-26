@@ -43,7 +43,8 @@
       }
       groups.forEach((g) => list.push({
         kind: "project", world: now, title: g.title || "", meta: (g.year || "").replace(/[,\s]+$/, ""),
-        text: g.text || "", images: g.images.filter(Boolean)
+        text: g.text || "", images: g.images.filter(Boolean), from: g.page || "",
+        place: { audio: g.audioAt || "top", donate: g.donateAt || "top" }
       }));
       if (thumb) list.push({ kind: "video", world: now, title: b.title || "Video", meta: "", text: b.text || "", url: b.url, images: [thumb] });
       if (text) list.push({ kind: "project", world: now, title: String(b.body).trim().split("\n")[0].slice(0, 60), meta: "", text: b.body, images: [] });
@@ -445,14 +446,18 @@
     const all = projects(), next = all[(all.indexOf(s) + 1) % all.length];
     const vid = s.kind === "video" && App.videoEmbed(s.url);
     const photos = s.kind === "video" ? [] : s.images;
+    const from = s.from ? Store.data.pages.find((o) => o.slug === s.from) : null; // its audio story and donation box
     raise(`
       <article class="sheet__in${s.text ? "" : " no-text"}">
         <header class="sheet__head"><h2>${esc(s.title)}</h2>${s.meta ? `<p>${esc(s.meta)}</p>` : ""}</header>
+        ${Tale.embed(from, s.place, "top")}
         ${s.text && !vid ? `<div class="sheet__text">${App.paras(s.text)}</div>` : ""}
         ${vid ? `<div class="sheet__video"><iframe src="${esc(vid)}?autoplay=1" title="${esc(s.title)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>${s.text ? verses(s.text) : ""}` : ""}
         ${photos.length ? `<div class="sheet__photos">${photos.map((u, k) => `<img class="stack__img" src="${pic(u, 900)}" data-full="${pic(u, 2000)}" alt="${esc(s.title)} ${k + 1}"${k > 2 ? ' loading="lazy"' : ""} decoding="async">`).join("")}</div>` : ""}
+        ${Tale.embed(from, s.place, "end")}
         ${next && next !== s ? `<button type="button" class="sheet__next" data-sheet-open="${next.i}"><span>Toliau</span>${esc(next.title)}</button>` : ""}
       </article>`, ev, s.title, s.world, `/darbai/${s.slug}`, land);
+    Tale.bind(sheet, from);
     animateVerses();
     if (inside) goTo(i, false);
   }
@@ -481,6 +486,7 @@
   function dropSheet() {
     if (!isSheet()) return false;
     Galaxy.pause(false);
+    Tale.stop();
     sheet.classList.remove("is-open");
     if (baseTitle) document.title = baseTitle;
     if (location.pathname.startsWith("/darbai/")) history.replaceState(null, "", "/");

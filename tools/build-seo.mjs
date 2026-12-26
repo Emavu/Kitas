@@ -83,7 +83,8 @@ if (home) {
     const text = b.type === "text" && b.body;
     if (!groups.length && !(thumb || vid) && !text) return;
     if (b.heading) { chapter = cap(b.heading.trim()); chapters.push(chapter); }
-    groups.forEach((g) => works.push({ kind: "project", chapter, title: g.title || "", meta: (g.year || "").replace(/[,\s]+$/, ""), text: g.text || "", images: g.images.filter(Boolean) }));
+    groups.forEach((g) => works.push({ kind: "project", chapter, title: g.title || "", meta: (g.year || "").replace(/[,\s]+$/, ""), text: g.text || "", images: g.images.filter(Boolean),
+      tracks: g.page && g.audioAt !== "off" ? ((C.pages || []).find((p) => p.slug === g.page)?.blocks || []).filter((o) => o.type === "audio").flatMap((o) => o.tracks || []).filter((t) => t.url) : [] }));
     if (thumb || vid) works.push({ kind: "video", chapter, title: b.title || "Video", meta: "", text: b.text || "", src: b.url, images: thumb ? [thumb] : [] });
     if (text) works.push({ kind: "project", chapter, title: String(b.body).trim().split("\n")[0].slice(0, 60), meta: "", text: b.body, images: [] });
   });
@@ -206,6 +207,7 @@ works.forEach((w, i) => {
 <h1>${esc(w.name)}</h1>
 ${w.meta ? `<p>${esc(w.meta)}</p>` : ""}
 ${w.kind === "video" ? `<p><a href="${esc(w.src)}">${esc(w.name)} — žiūrėti vaizdo įrašą</a></p>` : ""}
+${(w.tracks || []).length ? `<ul>${w.tracks.map((t) => `<li><a href="${esc(t.url)}">${esc(t.title || "Įrašas")} — klausyti</a></li>`).join("")}</ul>` : ""}
 ${paras(w.text)}
 ${w.images.map((u, k) => `<img src="${esc(u.includes("i.ytimg.com") ? u : pic(u, 900))}" alt="${esc(w.name)}${w.images.length > 1 ? ` — ${k + 1}` : ""}" loading="lazy">`).join("\n")}
 <p>Kiti darbai: <a href="/darbai/${prev.slug}">${esc(prev.name)}</a> · <a href="/darbai/${next.slug}">${esc(next.name)}</a></p>
@@ -232,6 +234,10 @@ function blockHtml(b) {
       : `<li>${line(e)}${(e.items || []).length ? `<ul>${e.items.map((s) => `<li>${line(s)}</li>`).join("")}</ul>` : ""}</li>`).join("\n")}</ul></section>`;
   }
   if (b.type === "text") return `<section>${h}${paras(b.body)}</section>`;
+  if (b.type === "audio") {
+    const tracks = (b.tracks || []).filter((t) => t.url);
+    return tracks.length ? `<section>${h}${b.by ? `<p>${esc(b.by)}</p>` : ""}<ul>${tracks.map((t) => `<li><a href="${esc(t.url)}">${esc(t.title || "Įrašas")}</a></li>`).join("")}</ul></section>` : "";
+  }
   if (b.type === "video") return b.url ? `<section>${h}<p><a href="${esc(b.url)}">${esc(b.title || b.heading || "Vaizdo įrašas")}</a></p>${paras(b.text)}</section>` : "";
   if (b.type === "stacks") {
     const groups = (b.groups || []).filter((g) => (g.images || []).some(Boolean) || g.text);
@@ -341,6 +347,10 @@ ${(p.blocks || []).map((b) => {
   const h = b.heading ? `### ${b.heading}\n\n` : "";
   if (b.type === "timeline") return h + tlMd(b);
   if (b.type === "text") return h + String(b.body || "").trim();
+  if (b.type === "audio") {
+    const tracks = (b.tracks || []).filter((t) => t.url);
+    return tracks.length ? h + (b.by ? `${b.by}\n\n` : "") + tracks.map((t) => `- ${t.title || "Įrašas"}: ${t.url}`).join("\n") : "";
+  }
   if (b.type === "video" && b.url) return `${h}${b.title || "Vaizdo įrašas"}: ${b.url}${b.text ? `\n\n${b.text.trim()}` : ""}`;
   if (b.type === "stacks") return h + (b.groups || []).filter((g) => g.title || g.text).map((g) => `**${flat(g.title)}**${g.year ? ` (${flat(g.year)})` : ""}\n\n${String(g.text || "").trim()}`).join("\n\n");
   return "";
