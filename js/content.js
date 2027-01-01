@@ -1222,10 +1222,21 @@ window.SITE_DEFAULTS = {
     },
     {
       "slug": "egle-zaislu-karaliene",
-      "title": "",
+      "title": "audiopasaka",
       "hidden": true,
       "intro": "",
       "blocks": [
+        {
+          "type": "text",
+          "heading": "🎀",
+          "body": "Mielas klausytojau, \n\nŠios pasakos sukūrimui autoriai paaukojo daug savanoriško laiko ir dėmesio. Jos išleidimas pareikalavo ir pinigų. Labai kviečiame taip pat prisidėti savanoriško dydžio auka. Ją pervesti galima į šią sąskaitą paskirtyje nurodant \"auka už Eglę Žaislų Karalienę\"\n\n LT927300010151241867\n RAMŪNAS VAICEKAUSKAS\n\nKad stebuklingi miškai Lietuvoje gyvuotų toliau - dešimtąją dalį gautos paramos dalį skiriame gamtosaugos organizacijoms \"Všį Sengirės fondas\" arba \"Všį Girių Inspekcija\".\n🎀",
+          "box": {
+            "x": 3.56,
+            "y": 13.71,
+            "w": 27.94,
+            "z": 2
+          }
+        },
         {
           "type": "audio",
           "heading": "Eglė Žaislų Karalienė",
@@ -1282,22 +1293,20 @@ window.SITE_DEFAULTS = {
             }
           ],
           "box": {
-            "x": 37.59,
-            "y": 8.13,
-            "w": 48,
+            "x": 33.02,
+            "y": 13.71,
+            "w": 65.02,
             "z": 2
           }
         },
         {
-          "type": "donate",
+          "type": "text",
           "heading": "",
-          "title": "Paremkite savanoriško dydžio suma",
-          "button": "Aukoti",
-          "url": "",
+          "body": "Eglė Žaislų Karalienė - tai pasaka apie draugų kelionę ieškant naujos Eglės Žalčių Karalienės pabaigos. O kam ieškoti naujos pabaigos? \nGalbūt todėl, kad senoji atrodo skaudi ir neteisinga. Juk galima kurti naują, laimingą pabaigą! Ar visgi nereikia pamiršti, kad ir gyvenimas kartais būna skaudus? Kaip tuomet sekti laimingas pasakas?\nKviečiame su šiais (ir kitais) svarbiais klausimais nukeliauti į stebuklingąją giraitę, sutikti Baltąjį Senulį, sprukti nuo vandens slibino, klausytis kalbančių debesų, nugarmėti į besmegenio milžino skrandį bei patirti dar aibę nepaprastų nuotykių. Ir, žinoma, išmokti svarbias gyvenimo pamokas.\n\n\nAudioknygą įgarsino:\nPasakotojas, Ramūnas, Milžinas Alkinas, Beržas - Ramūnas Vaicekauskas\nGaja, Drebulė - Gaja Volodkaitė\nBaltasis Senulis - Aleksandras Žarskus\nVoverytė - Jausmė Elena Stonkutė\nEglė - Skaidra Jančaitė \nKanklių muziką sukūrė ir atliko - Jausmė Elena Stonkutė \nTibeto varpus varpais bei kitais instrumentais grojo - Agnė Dragūnaitė\n\nPapildomi garsai ir balsai - Ieva Voroneckytė, Vaidilutė Volodkienė, Eglė Kišūnaitė\nGarsinė kompozicija - Ramūnas Vaicekauskas\nGarso dizainas ir suvedimas - Karolis Valiauga\nViršelio iliustracija - Gaja Volodkaitė\nTeksto autorius - Ramūnas Vaicekauskas",
           "box": {
-            "x": 6.6,
-            "y": 14.22,
-            "w": 22.86,
+            "x": 33.02,
+            "y": 85.33,
+            "w": 39.62,
             "z": 2
           }
         }
@@ -1309,15 +1318,15 @@ window.SITE_DEFAULTS = {
       "layout": "free",
       "boxes": {
         "title": {
-          "x": 2,
-          "y": 6,
+          "x": 3.56,
+          "y": 2.03,
           "w": 70,
           "z": 3
         },
         "intro": {
           "x": 2.03,
           "y": 8.63,
-          "w": 24.89,
+          "w": 33.52,
           "z": 3
         }
       }
